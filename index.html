@@ -1,0 +1,316 @@
+<!DOCTYPE html><html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dispatch"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="robots" content="noindex"><title>NWCL Dispatch</title><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-512.png"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--tint:#0A84FF;--mut:#8A8A8E;--sep:#E5E5EA}
+body{margin:0;background:#F2F2F7;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;color:#000;font-size:16px;padding:env(safe-area-inset-top) 0 118px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.ic{display:inline-block;width:18px;height:18px;vertical-align:-3px;flex:none}.ic svg{width:100%;height:100%;display:block}
+.app{font-size:13px;color:var(--mut);font-weight:600;padding:12px 20px 0}
+.hd{padding:2px 20px 12px}.hd h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.6px;line-height:1.15}.hd .sub{color:var(--mut);font-size:15px;margin-top:2px}
+.bk{color:var(--tint);font-size:17px;padding:12px 16px 0;display:block;cursor:pointer}
+.nb{display:flex;align-items:center;padding:10px 16px 6px;position:sticky;top:0;background:rgba(242,242,247,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:4}
+.nb .bk{padding:0;flex:1}.nb .nt{font-weight:600;font-size:17px;flex:2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nb .nr{flex:1}
+.stat3{display:flex;gap:10px;margin:0 16px 14px}.stat3 div{flex:1;background:#fff;border-radius:14px;padding:10px 12px}.stat3 b{display:block;font-size:24px;font-weight:700;letter-spacing:-.5px}.stat3 span{font-size:12.5px;color:var(--mut)}.stat3 .am{color:#FF9F0A}
+.st{margin:0 16px 14px;background:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:12px;font-size:15px}.st b{font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;background:#30D158;box-shadow:0 0 0 4px rgba(48,209,88,.2);flex:none;margin:0 4px}.dot.a{background:#FF9F0A;box-shadow:0 0 0 4px rgba(255,159,10,.2)}.dot.r{background:#FF3B30}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:18px;font-weight:600;font-size:15px;padding:7px 14px;background:rgba(10,132,255,.1);color:var(--tint);border:0;font-family:inherit;cursor:pointer;text-align:center;white-space:nowrap}
+.btn.g{background:#25D366;color:#fff}.btn.p{background:var(--tint);color:#fff}.btn.w{background:#fff;color:var(--tint);border-radius:12px}.btn.dis{opacity:.45}
+.sec{margin:18px 32px 7px;font-size:13px;color:var(--mut);letter-spacing:.2px;display:flex;text-transform:uppercase}.sec span{margin-left:auto;color:var(--tint);text-transform:none;font-size:15px;cursor:pointer}
+.card{margin:0 16px 14px;background:#fff;border-radius:14px;padding:12px 14px}
+.grp{margin:0 16px 14px;background:#fff;border-radius:14px;overflow:hidden}
+.drow{display:flex;align-items:center;gap:12px;padding:11px 14px;position:relative;cursor:pointer}.drow+.drow:before{content:"";position:absolute;left:32px;right:0;top:0;border-top:.5px solid #D8D8DC}
+.bar{width:6px;align-self:stretch;min-height:38px;border-radius:3px;flex:none}.mid{flex:1;min-width:0}.t1{font-size:17px;font-weight:500}.t2{font-size:13.5px;color:var(--mut);margin-top:1px}
+.chev{width:14px;height:14px;color:#C4C4C7}
+.att{background:#fff;margin:0 16px 8px;border-radius:14px;padding:11px 14px;font-size:15px;display:flex;gap:12px;align-items:center}
+.att:before{content:"!";width:28px;height:28px;border-radius:8px;background:#FF9F0A;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.att.sp:before{content:"📦";background:rgba(10,132,255,.12);font-size:15px}.t1 .tag{vertical-align:2px;margin-left:4px}.att b{font-weight:600}.att .btn{padding:6px 12px;font-size:14px}
+.err{background:#FFEBEA;color:#D70015;border-radius:12px;margin:0 16px 10px;padding:10px 14px;font-size:14px}
+.info{background:rgba(10,132,255,.1);color:#0055B3;border-radius:12px;margin:0 16px 10px;padding:10px 14px;font-size:14px}
+.sw{width:6px;align-self:stretch;border-radius:3px;flex:none}
+.tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap}.tag.s{background:rgba(48,209,88,.14);color:#248A3D}.tag.n{background:rgba(255,159,10,.16);color:#C93400}.tag.b{background:rgba(10,132,255,.1);color:var(--tint)}.tag.x{background:#E9E9EE;color:#3A3A3C}.tag.r{background:#FFEBEA;color:#D70015}
+.tag.nw{background:var(--tint);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:5px;vertical-align:2px}
+.tabs{position:fixed;bottom:0;left:0;right:0;height:84px;background:rgba(249,249,249,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid #C6C6C8;display:flex;padding-top:7px;z-index:3}
+.tabs div{flex:1;text-align:center;font-size:10.5px;font-weight:500;color:#999;cursor:pointer}.tabs div .ic{display:block;width:26px;height:26px;margin:0 auto 2px}.tabs .on{color:var(--tint)}
+.cta{position:fixed;left:16px;right:16px;bottom:96px;background:#25D366;color:#fff;font-weight:700;font-size:17px;border-radius:14px;padding:14px;display:flex;justify-content:center;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(37,211,102,.35);z-index:3;cursor:pointer}.cta .ic{width:20px;height:20px}
+.hero{display:flex;gap:12px;align-items:center;margin:6px 20px 14px}.hero .sw{width:8px;min-height:44px}.h1{font-size:24px;font-weight:800;letter-spacing:-.4px}
+.stop{display:flex;gap:12px;padding:10px 0;border-bottom:.5px solid #D8D8DC;align-items:center;background:#fff}.stop:last-child{border:0}
+.stop.drag{opacity:.9;box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:10px;position:relative;z-index:2}
+.num{width:26px;height:26px;border-radius:50%;background:var(--tint);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.num.d{background:#30D158}.num.y{background:#FF9F0A}.num.e{background:#E9E9EE;color:#3A3A3C;font-size:12px}.num.q{background:#AEAEB2}
+.so{flex:1;min-width:0;cursor:pointer}.so b{font-size:16px;font-weight:500;display:block}.so small{color:var(--mut);font-size:13.5px;display:block;margin-top:1px}
+.sup{color:var(--tint)}.due{color:#C93400;font-weight:600}
+.tm{font-size:15px;font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tm small{display:block;font-weight:400;color:var(--mut);font-size:12px}.tm.est{color:var(--mut);font-style:italic}
+.grip{color:#C7C7CC;padding:6px 0 6px 4px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.grip .ic{width:20px;height:20px}
+.tools{display:flex;gap:8px;margin:0 16px}.tools .btn{flex:1;background:#fff;border-radius:12px;padding:11px 4px;font-size:14.5px}.tools .ic{width:17px;height:17px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(242,242,247,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:10px 16px calc(14px + env(safe-area-inset-bottom));z-index:3}
+.foot .btn{width:100%;padding:15px;font-size:17px;border-radius:14px;box-shadow:0 8px 24px rgba(37,211,102,.3)}.foot .btn .ic{width:20px;height:20px}
+.small{font-size:13px;color:var(--mut)}
+.bub{background:#DCF8C6;border-radius:16px;padding:11px 13px;font-size:15px;line-height:1.4;margin:0 16px;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+textarea.bub{width:calc(100% - 32px);border:0;font-family:inherit;min-height:260px;display:block}
+.ord{display:flex;gap:12px;padding:11px 0;border-bottom:.5px solid #D8D8DC;align-items:center;font-size:15px}.ord:last-child{border:0}
+.ord .t{width:56px;color:var(--mut);font-size:13.5px;flex:none;font-variant-numeric:tabular-nums}.ord .o{flex:1;min-width:0}.ord .o b{display:block;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ord .o small{color:var(--mut);font-size:13px}
+.ord.x b{opacity:.5;text-decoration:line-through}
+.pill{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.seg{display:flex;margin:0 16px 12px;background:rgba(118,118,128,.12);border-radius:9px;padding:2px}.seg span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:6px 2px;cursor:pointer}.seg .on{background:#fff;border-radius:7px;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.opt{display:flex;justify-content:space-between;padding:12px 0;border-bottom:.5px solid #D8D8DC;font-size:16px;align-items:center;cursor:pointer}.opt:last-child{border:0}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:5;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#F2F2F7;border-radius:14px 14px 0 0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -10px 30px rgba(0,0,0,.18);display:none;max-height:86vh;overflow:auto}
+.grab{width:36px;height:5px;border-radius:3px;background:#C7C7CC;margin:0 auto 12px}.sheet h4{margin:0 0 2px;font-size:20px;font-weight:700}.sheet .small{display:block;margin-bottom:8px}
+.choice{background:#fff;border-radius:12px;padding:13px 14px;margin-top:8px;font-weight:500;font-size:16px;display:flex;gap:8px;align-items:center;cursor:pointer}.choice.on{background:rgba(10,132,255,.12);color:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tint)}.choice small{font-weight:400;color:var(--mut);margin-left:auto}
+.inp{width:100%;border:0;background:#fff;border-radius:12px;padding:13px 14px;font-size:17px;font-family:inherit;margin-top:6px;outline:none}
+.go{display:block;width:100%;border:0;background:var(--tint);color:#fff;border-radius:14px;padding:15px;font-weight:600;font-size:17px;font-family:inherit;margin-top:14px;cursor:pointer}
+.go.red{background:#FF3B30}.cancel{display:block;width:100%;border:0;background:transparent;color:var(--tint);padding:12px;font-family:inherit;font-size:17px;cursor:pointer}
+.list{max-height:46vh;overflow:auto;margin-top:6px}
+.login{max-width:340px;margin:90px auto 0;text-align:center;padding:0 20px}.login h1{margin:0 0 6px;font-size:34px;font-weight:800;letter-spacing:-.6px}.login .inp{text-align:center;font-size:28px;letter-spacing:10px;margin-top:22px}
+.empty{color:var(--mut);text-align:center;padding:30px 20px;font-size:15px}
+.toast{position:fixed;left:16px;right:16px;bottom:100px;background:rgba(28,28,30,.94);color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;z-index:9;display:none}
+</style></head><body data-t="__TOKEN__" data-v="__VALID__">
+<div id="app"></div><div class="dim" id="dim" onclick="closeSheet()"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div>
+<script>
+var TOKEN=document.body.getAttribute('data-t'),VALID=document.body.getAttribute('data-v')==='1',EXEC='';
+if(TOKEN==='__'+'TOKEN__'){/* 3.205: the page on its own web address (GitHub Pages): ?s=<the script's Web app address>&o=<link code> */
+ var Q={};(location.search||'').replace(/^\?/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)try{Q[kv.substr(0,i)]=decodeURIComponent(kv.substr(i+1))}catch(e){}});
+ if(!Q.s||!Q.o){try{var L=JSON.parse(localStorage.getItem('nwcl-ph-link')||'{}');Q.s=Q.s||L.s;Q.o=Q.o||L.o}catch(e){}}
+ TOKEN=/^[A-Za-z0-9_-]{8,64}$/.test(Q.o||'')?Q.o:'';EXEC=/^https:\/\/script\.google\.com\/[A-Za-z0-9_\/.-]+\/exec$/.test(Q.s||'')?Q.s:'';VALID=!!(TOKEN&&EXEC);
+ if(VALID)try{localStorage.setItem('nwcl-ph-link',JSON.stringify({s:EXEC,o:TOKEN}))}catch(e){}}
+var SID='',S=null,M=null,VIEW='today',CUR='',CL=null,SEG='all',SH={},SEND={remaining:true,lang:'',edit:false,text:''},BUSY=0,TIMER=null;
+try{SID=localStorage.getItem('nwcl-ph-'+TOKEN)||''}catch(e){}
+var PALETTE=['#1F6FE0','#E8590C','#1E8E4E','#9B7FD4','#D32F2F','#00838F','#C2185B','#6D4C41','#5C6BC0','#E0A800'];
+var WD={EN:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],RU:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],ES:['domingo','lunes','martes','miércoles','jueves','viernes','sábado']};
+var MO={EN:['January','February','March','April','May','June','July','August','September','October','November','December'],RU:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],ES:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']};
+function $(i){return document.getElementById(i)}
+var IC={truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.8" fill="currentColor"/><circle cx="17" cy="17" r="1.8" fill="currentColor"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/>',
+ gear:'<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ wa:'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 8.5c0 3.5 2.8 6.5 6.5 6.5l1-1.6-2-1-1 .8c-1-.5-2-1.5-2.6-2.6l.8-1-1-2z" fill="currentColor"/>',
+ chev:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+ grip:'<path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+ sort:'<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'};
+function ic(n,c){return'<i class="ic'+(c?' '+c:'')+'"><svg viewBox="0 0 24 24">'+IC[n]+'</svg></i>'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function title(s){return String(s||'').toLowerCase().replace(/(^|[\s\-\/(])([a-zа-я])/g,function(m,a,b){return a+b.toUpperCase()})}
+function t12(hm,ap){if(!hm)return'';var h=+hm.substr(0,2),m=hm.substr(3,2);return((h%12)||12)+':'+m+(ap===false?'':(h<12?' AM':' PM'))}
+function isoT(iso){return iso?iso.substr(11,5):''}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function toast(t){var n=$('toast');n.textContent=t;n.style.display='block';clearTimeout(n._t);n._t=setTimeout(function(){n.style.display='none'},3500)}
+function dayText(day,lang){var d=new Date(day+'T12:00:00');lang=lang||'EN';
+ if(lang==='RU')return WD.RU[d.getDay()]+', '+d.getDate()+' '+MO.RU[d.getMonth()];
+ if(lang==='ES')return WD.ES[d.getDay()]+' '+d.getDate()+' de '+MO.ES[d.getMonth()];
+ return WD.EN[d.getDay()]+', '+MO.EN[d.getMonth()]+' '+d.getDate()}
+function shortDay(day){var d=new Date(day+'T12:00:00');return WD.EN[d.getDay()]+', '+MO.EN[d.getMonth()].substr(0,3)+' '+d.getDate()}
+
+/* ---------- talking to the Google Sheet */
+function api(fn,args,ok,fail){BUSY++;
+ function got(x){BUSY--;if(x&&x.login){SID='';try{localStorage.removeItem('nwcl-ph-'+TOKEN)}catch(e){}VIEW='login';render();return}ok&&ok(x)}
+ function bad(e){BUSY--;fail?fail(e):toast('No signal — try again in a moment.')}
+ if(EXEC){fetch(EXEC,{method:'POST',body:JSON.stringify({action:'phonecall',fn:fn,args:args})})
+  .then(function(r){return r.json()}).then(function(x){if(x&&(x.error==='unknown action'||x.error==='wrong key'))x={ok:false,error:'The Google script is old. In Lab Suite: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › Copy Script, paste it in Apps Script, then Deploy › Manage deployments › ✎ › New version › Deploy.'};got(x)},bad);return}
+ var r=google.script.run.withSuccessHandler(got).withFailureHandler(bad);r[fn].apply(r,args)}
+function load(quiet){if(!SID){VIEW='login';render();return}
+ api('phoneState',[TOKEN,SID],function(x){if(!x||!x.ok)return;S=x;build();if(VIEW==='login')VIEW='today';if(!quiet||!SH.open)render()},function(){if(!quiet)toast('No signal — showing what was loaded before.')})}
+function act(op,msg){if(!S)return;op.day=(S.snap&&S.snap.day)||S.today;op.id=Date.now()+'-'+Math.floor(Math.random()*1e6);
+ S.ops=(S.ops||[]).concat([op]);if(op.type==='sent'){S.sent=S.sent||{};S.sent[op.driver]={at:S.now,ids:op.keys}}build();render();if(msg)toast(msg);
+ api('phoneAct',[TOKEN,SID,op],function(x){if(x&&x.ok){S.ops=x.ops;build();if(!SH.open)render()}else toast((x&&x.error)||'Not saved.')},
+  function(){toast('No signal — the change was not saved. Try again.');S.ops=S.ops.filter(function(o){return o.id!==op.id});build();render()})}
+function every(){clearTimeout(TIMER);TIMER=setTimeout(function(){if(document.visibilityState!=='hidden'&&SID&&!BUSY)load(true);every()},15000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&SID)load(true)});
+
+/* ---------- the day as the phone shows it: the computer's day + the changes not done there yet */
+function miles(a,b){var R=3958.8,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
+function estimate(d){var t=d.leave?(+d.leave.substr(0,2))*60+(+d.leave.substr(3,2)):9*60,here=d.start_pt,tot=0,sm=d.stop_min||5;
+ d.stops.forEach(function(s){if(!s.pt){s.eta='';s.mi=null;return}if(here){var mi=miles(here,s.pt)*1.25;tot+=mi;t+=Math.max(1,Math.round(mi/25*60));s.mi=Math.round(mi*10)/10}else s.mi=null;
+  s.eta=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(Math.round(t%60)).padStart(2,'0');t+=sm;here=s.pt});
+ if(here&&d.lab_pt){var m2=miles(here,d.lab_pt)*1.25;tot+=m2;t+=Math.max(1,Math.round(m2/25*60))}
+ d.miles=Math.round(tot*10)/10;d.back=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(Math.round(t%60)).padStart(2,'0');d.est=true}
+function drv(m,name){return m.drivers.filter(function(d){return d.name===name})[0]}
+function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m.cancelled||[];m.extra=m.extra||[];m.waiting=[];
+ m.drivers.forEach(function(d,i){d.color=d.color||PALETTE[i%PALETTE.length];d.stops.forEach(function(s){s.driver=d.name})});
+ (S.ops||[]).forEach(function(op){var d,s,i;
+  if(op.type==='pull')m.pull=op.at||S.now;
+  else if(op.type==='order'&&(d=drv(m,op.driver))){var pos={};op.keys.forEach(function(k,n){pos[k]=n});d.stops.sort(function(a,b){return(a.key in pos?pos[a.key]:999)-(b.key in pos?pos[b.key]:999)});d.by_hand=true;d.moved=true}
+  else if(op.type==='shortest'&&(d=drv(m,op.driver))){d.by_hand=false;d.wait_shortest=true}
+  else if(op.type==='move'){m.drivers.forEach(function(x){x.stops.forEach(function(y,n){if(y.key===op.key){s=y;d=x;i=n}})});
+   var to=drv(m,op.to);if(s&&to&&to!==d){d.stops.splice(i,1);d.moved=true;s.driver=to.name;s.waiting='moved';to.stops.push(s);to.moved=true}}
+  else if(op.type==='cancel'){m.drivers.forEach(function(x){x.stops=x.stops.filter(function(y){if(y.key===op.key){x.moved=true;return false}return true})});m.cancelled.push({office:op.office,driver:op.driver,by:'iPhone',time:isoT(op.at),waiting:true,key:op.key})}
+  else if(op.type==='uncancel')m.cancelled=m.cancelled.filter(function(c){return c.office!==op.office});
+  else if(op.type==='callin'){var st={key:op.key,name:op.office,city:op.city||'',waiting:'call-in',pt:null,eta:'',tags:[],supply:[]};d=op.driver&&drv(m,op.driver);
+   if(d){st.driver=d.name;d.stops.push(st)}else m.waiting.push(st);m.extra.push({office:op.office,time:isoT(op.at),kind:'call-in',by:'iPhone',driver:op.driver||'',waiting:true})}
+  else if(op.type==='alias'||op.type==='assign'||op.type==='keep'){m.issues.forEach(function(x){if(x.office===op.office)x.waiting=true})}});
+ m.drivers.forEach(function(d){if(d.moved)estimate(d);var ch=(S.checks||{})[d.name]||{};d.done=0;d.stops.forEach(function(s){s.check=ch[s.lid]||null;if(s.check)d.done++});
+  var ps=(S.sent||{})[d.name],keys=d.stops.map(function(s){return s.key});d.keys=keys;
+  if(ps&&ps.ids&&ps.ids.length){d.sentAt=isoT(ps.at);d.sentVia='WhatsApp';d.newStops=keys.filter(function(k){return ps.ids.indexOf(k)<0});d.changed=d.newStops.length>0||ps.ids.join('|')!==keys.join('|');d.stops.forEach(function(s){s.isNew=ps.ids.indexOf(s.key)<0})}
+  else if(d.sent&&d.sent.at){d.sentAt=isoT(d.sent.at);d.sentVia=d.sent.via;d.newStops=[];d.changed=!d.sent.same||!!d.moved}
+  else{d.sentAt='';d.changed=false;d.newStops=[]}});
+ m.pending=(S.ops||[]).length;M=m}
+
+/* ---------- screens */
+function tabs(on){return'<div class="tabs">'+[['today','truck','Today'],['orders','list','Orders'],['settings','gear','Settings']].map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
+function go(v,name){VIEW=v;if(name!==undefined)CUR=name;if(v==='send'){SEND={remaining:true,lang:'',edit:false,text:''}}render();window.scrollTo(0,0)}
+function render(){var h='';
+ if(!VALID){$('app').innerHTML='<div class="login"><h1>NWCL Dispatch</h1><p class="small">This link is not active. In Lab Suite: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › Copy iPhone Link.</p></div>';return}
+ if(VIEW==='login'||!SID){$('app').innerHTML=loginView();return}
+ if(!S){$('app').innerHTML='<div class="empty">Loading…</div>';return}
+ if(VIEW==='route')h=routeView();else if(VIEW==='send')h=sendView();else if(VIEW==='orders')h=ordersView();else if(VIEW==='settings')h=settingsView();else h=todayView();
+ $('app').innerHTML=h;if(VIEW==='route')wireDrag()}
+function loginView(){return'<div class="login"><h1>Dispatch</h1><div class="small">NWCL · enter your PIN (asked once a day on this iPhone)</div>'+
+ '<input class="inp" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" onkeyup="if(event.key===\'Enter\')login()">'+
+ '<button class="go" onclick="login()">Sign in</button><div class="small" id="lerr" style="color:#D70015;margin-top:12px"></div></div>'}
+function login(){var pin=$('pin').value;api('phoneLogin',[TOKEN,pin],function(x){if(x&&x.ok){SID=x.sid;try{localStorage.setItem('nwcl-ph-'+TOKEN,SID)}catch(e){}VIEW='today';S=null;render();load()}else $('lerr').textContent=(x&&x.error)||'Wrong PIN.'})}
+function statusCard(){var m=M,seen=S.seen,age=seen&&seen.at?(new Date(S.now)-new Date(seen.at))/60000:999,host=(seen&&seen.host)||(m&&m.host)||'the office computer';
+ var dot=age<10?'':'a',line;
+ if(m&&m.pull)line='<b>Pull asked '+t12(isoT(m.pull))+'</b><div class="small">'+esc(host)+' does it within about half a minute…</div>';
+ else line='<b>'+(m&&m.pulled?'Orders pulled '+t12(m.pulled):'No orders pulled yet today')+'</b>'+
+  '<div class="small">'+(age<10?'Office computer '+esc(host):'⚠ '+esc(host)+' last answered '+(seen&&seen.at?t12(isoT(seen.at)):'never')+' — is it on?')+(m&&m.next?' · next check '+t12(m.next):'')+'</div>';
+ var h='<div class="st"><span class="dot '+dot+'"></span><div style="flex:1">'+line+'</div><button class="btn'+(m&&m.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+' Pull</button></div>';
+ if(m&&m.last&&m.last.result==='error')h+='<div class="err">Last check '+t12(m.last.time)+' could not run: '+esc(m.last.detail)+'</div>';
+ if(m&&m.day!==S.today)h+='<div class="info">These routes are for '+shortDay(m.day)+'. Today’s come after the first check (or press Pull now).</div>';
+ if(m&&m.pending)h+='<div class="info">'+m.pending+' change'+(m.pending===1?'':'s')+' waiting for the office computer. Times in grey are estimates until then.</div>';
+ return h}
+function pull(){if(M&&M.pull)return;act({type:'pull'},'Asked the office computer to pull the portal orders.')}
+function sentTag(d){if(!d.stops.length)return'<span class="tag x">No stops</span>';
+ if(!d.sentAt)return'<span class="tag x">Not sent yet</span>';
+ if(d.newStops.length)return'<span class="tag n">'+d.newStops.length+' new stop'+(d.newStops.length===1?'':'s')+' since sent</span>';
+ if(d.changed)return'<span class="tag n">Changed since sent</span>';
+ return'<span class="tag s">Sent '+t12(d.sentAt)+'</span>'}
+function sendLabel(d){return!d.sentAt?'Send on WhatsApp ↗':d.changed?'Send update ↗':'Send again ↗'}
+function todayView(){var m=M,h='<div class="app">NWCL Dispatch</div><div class="hd"><h1>'+(!m||m.day===S.today?'Today':esc(WD.EN[new Date(m.day+'T12:00:00').getDay()]))+'</h1><div class="sub">'+(m?dayText(m.day):'')+'</div></div>';
+ if(m){var ns=0;m.drivers.forEach(function(d){ns+=d.stops.length});var need=(m.issues||[]).length;h+='<div class="stat3"><div><b>'+ns+'</b><span>stop'+(ns===1?'':'s')+'</span></div><div><b>'+(m.orders_n||0)+'</b><span>order'+(m.orders_n===1?'':'s')+'</span></div><div><b'+(need?' class="am"':'')+'>'+need+'</b><span>needs you</span></div></div>'}
+ h+=statusCard();
+ if(!m)return h+'<div class="empty">The office computer has not sent the routes yet. Press Pull now, or wait for its next check.</div>'+tabs('today');
+ var iss=m.issues||[];
+ if(iss.length){h+='<div class="sec">NEEDS YOU</div>';iss.forEach(function(x,i){var b=x.waiting?'<span class="tag x">Waiting…</span>':x.action==='alias'?'<button class="btn" onclick="matchOffice('+i+')">Match office</button>':x.action==='assign'?'<button class="btn" onclick="assignDriver('+i+')">Pick driver</button>':x.action==='keep'?'<button class="btn" onclick="keepAsIs('+i+')">Keep as is</button>':'<span class="small">Fix on the computer</span>';
+  h+='<div class="att"><span style="flex:1"><b>'+esc(title(x.office))+'</b><span class="t2" style="display:block">'+esc(issueText(x))+'</span></span>'+b+'</div>'})}
+ if(m.waiting.length)h+='<div class="att"><span style="flex:1">Call-in '+m.waiting.map(function(s){return'<b>'+esc(title(s.name))+'</b>'}).join(', ')+' goes to its usual driver.</span><span class="tag x">Waiting…</span></div>';
+ h+='<div class="sec">DRIVERS</div>';
+ if(!m.drivers.length)h+='<div class="card small">No routes yet today.</div>';
+ h+='<div class="grp">';m.drivers.forEach(function(d){h+='<div class="drow" onclick="go(\'route\',\''+jsq(d.name)+'\')"><span class="bar" style="background:'+d.color+'"></span><div class="mid"><div class="t1">'+esc(title(d.name))+' '+sentTag(d)+'</div>'+
+  '<div class="t2">'+d.stops.length+' stop'+(d.stops.length===1?'':'s')+(d.miles!=null?' · '+d.miles+' mi':'')+(d.back?' · back '+(d.est?'≈ ':'')+t12(d.back):'')+'</div>'+
+  '<div class="t2">'+(d.done?'✓ '+d.done+' picked up · ':'')+(d.sentAt?'sent '+t12(d.sentAt)+(d.sentVia?' ('+esc(d.sentVia)+')':''):(d.leave?'leaves '+t12(d.leave)+(d.start?' from '+esc(cityOf(d.start)):''):''))+'</div></div>'+ic('chev','chev')+'</div>'});h+='</div>';
+ var todo=m.drivers.filter(function(d){return d.stops.length&&(!d.sentAt||d.changed)});
+ if(todo.length)h+='<div class="cta" onclick="go(\'send\',\''+jsq(todo[0].name)+'\')">'+ic('wa')+' Send '+esc(title(todo[0].name))+(todo[0].sentAt?'’s update':'’s route')+(todo.length>1?' · '+(todo.length-1)+' more':'')+'</div>';
+ var sup=[];m.drivers.forEach(function(d){d.stops.forEach(function(s,i){(s.supply||[]).forEach(function(q){sup.push([s,d,i,q])})})});
+ if(sup.length){h+='<div class="sec">SUPPLY DELIVERIES</div><div class="sups">';sup.forEach(function(x){h+='<div class="att sp"><span style="flex:1"><b>'+esc(title(x[0].name))+'</b><span class="t2" style="display:block">'+esc(x[3])+' · '+esc(title(x[1].name))+'</span></span><span class="tag b">Stop '+(x[2]+1)+'</span></div>'});h+='</div>'}
+ if(todo.length)h+='<div style="height:64px"></div>';
+ return h+tabs('today')}
+function issueText(x){var t=x.type||'';if(x.action==='alias')return'not in the client list';if(t==='Driver required')return'has no driver today';if(t==='Office hours')return x.detail||'outside office hours';return(t?t.toLowerCase()+(x.detail?' — ':''):'')+(x.detail||'')}
+function cityOf(a){var p=String(a||'').split(',');return title((p.length>1?p[p.length-2]:p[0]).trim().replace(/\s+[A-Z]{2}(\s+\d{5})?$/,''))}
+function jsq(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+
+function routeView(){var d=M&&drv(M,CUR);if(!d)return'<span class="bk" onclick="go(\'today\')">‹ Today</span><div class="empty">This route is gone (moved or rebuilt).</div>';
+ var h='<div class="nb"><span class="bk" onclick="go(\'today\')">‹ Today</span><span class="nt">'+esc(title(d.name))+'</span><span class="nr"></span></div>'+
+  '<div class="hero"><span class="sw" style="background:'+d.color+'"></span><div><div class="h1">'+d.stops.length+' stop'+(d.stops.length===1?'':'s')+(d.miles!=null?' · '+d.miles+' mi':'')+'</div><div class="t2">'+(d.leave?'Leaves '+t12(d.leave)+' · ':'')+(d.back?'back at NWCL '+(d.est?'≈ ':'')+t12(d.back):'')+'</div></div></div>';
+ if(d.wait_shortest)h+='<div class="info">Shortest route asked — the office computer makes it in a moment.</div>';
+ else if(d.moved&&M.pending)h+='<div class="info">Saved. Times in grey are estimates until the office computer sends the real ones.</div>';
+ h+='<div class="card" style="padding:2px 14px" id="stops">';
+ h+='<div class="stop"><span class="num e">S</span><div class="so"><b>Start: '+esc(d.start?title(cityOf(d.start)):'first stop')+'</b><small>'+(d.leave?'leaves '+t12(d.leave):'')+'</small></div></div>';
+ d.stops.forEach(function(s,i){var c=s.check,num=c?(c.status==='Picked up'?'num d':'num y'):s.waiting?'num q':'num';
+  var sub=[esc(s.city||cityOf(s.address))];if(s.due)sub.push('<span class="due">by '+esc(s.due)+'</span>');if(s.win&&!s.due)sub.push(esc(s.win));if(s.supply&&s.supply.length)sub.push('<span class="sup">📦 '+esc(s.supply.join('; '))+'</span>');if(s.waiting)sub.push(s.waiting==='call-in'?'call-in, waiting…':'moved here, waiting…');if(s.late)sub.push('<span style="color:#D70015">late for office hours</span>');
+  var right=c?'<div class="tm">✓ '+t12(isoT(c.at),false)+'<small>'+(c.status==='Picked up'?'picked up':'nothing')+'</small></div>':'<div class="tm'+(d.est?' est':'')+'">'+(s.eta?t12(s.eta,false):'')+(s.mi!=null?'<small>'+s.mi+' mi</small>':'')+'</div>';
+  h+='<div class="stop" data-key="'+esc(s.key)+'"><span class="'+num+'">'+(c?'✓':i+1)+'</span><div class="so" onclick="stopMenu(\''+jsq(s.key)+'\')"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b><small>'+sub.join(' · ')+'</small></div>'+right+(c?'':'<span class="grip">'+ic('grip')+'</span>')+'</div>'});
+ h+='<div class="stop"><span class="num e">L</span><div class="so"><b>NWCL lab</b><small>'+esc(cityOf(M.lab))+'</small></div><div class="tm'+(d.est?' est':'')+'">'+(d.back?t12(d.back):'')+'</div></div></div>';
+ h+='<div class="tools"><button class="btn" onclick="shortest()">'+ic('sort')+' Shortest</button><button class="btn" onclick="callIn(\''+jsq(d.name)+'\')">'+ic('plus')+' Call-in</button><a class="btn" target="_blank" href="'+esc(mapLinks(d,false)[0]||'#')+'">'+ic('map')+' Maps</a></div>';
+ h+='<div class="small" style="margin:10px 20px">Drag ☰ to change the order. Tap a stop to move it to another driver or cancel it.'+(d.by_hand?' The order is set by hand: ⇅ Shortest goes back to the shortest route.':'')+'</div>';
+ return h+'<div class="foot"><button class="btn g" onclick="go(\'send\',\''+jsq(d.name)+'\')">'+ic('wa')+(d.sentAt&&d.changed?' Send update to ':d.sentAt?' Send again to ':' Send to ')+esc(title(d.name))+' on WhatsApp</button></div>'}
+function shortest(){var d=drv(M,CUR);if(!d)return;act({type:'shortest',driver:d.name},'Shortest route asked for '+title(d.name)+'.')}
+
+/* drag ☰ to reorder (the stops not picked up yet) */
+function wireDrag(){var box=$('stops');if(!box)return;Array.prototype.forEach.call(box.querySelectorAll('.grip'),function(g){g.addEventListener('pointerdown',function(e){e.preventDefault();var row=g.parentNode;row.classList.add('drag');g.setPointerCapture(e.pointerId);
+ function move(ev){var rows=Array.prototype.filter.call(box.querySelectorAll('.stop[data-key]'),function(r){return r!==row&&r.querySelector('.grip')});var y=ev.clientY;
+  var before=null;for(var i=0;i<rows.length;i++){var b=rows[i].getBoundingClientRect();if(y<b.top+b.height/2){before=rows[i];break}}
+  if(before)box.insertBefore(row,before);else{var last=rows[rows.length-1];if(last&&last.nextSibling!==row)box.insertBefore(row,last.nextSibling)}}
+ function up(){g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);row.classList.remove('drag');
+  var keys=Array.prototype.map.call(box.querySelectorAll('.stop[data-key]'),function(r){return r.getAttribute('data-key')});var d=drv(M,CUR);
+  if(d&&keys.join('|')!==d.stops.map(function(s){return s.key}).join('|'))act({type:'order',driver:d.name,keys:keys},'Order saved for '+title(d.name)+'.');else render()}
+ g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)})})}
+function moveBy(key,step){var d=drv(M,CUR);var keys=d.stops.map(function(s){return s.key}),i=keys.indexOf(key),j=i+step;if(i<0||j<0||j>=keys.length)return;keys.splice(i,1);keys.splice(j,0,key);closeSheet();act({type:'order',driver:d.name,keys:keys})}
+
+/* ---------- sheets (stop menu, pickers) */
+function openSheet(h){SH.open=true;$('sheet').innerHTML='<div class="grab"></div>'+h;$('sheet').style.display='block';$('dim').style.display='block'}
+function closeSheet(){SH={};$('sheet').style.display='none';$('dim').style.display='none';render()}
+function stopOf(key){var r=null;M.drivers.forEach(function(d){d.stops.forEach(function(s){if(s.key===key)r=s})});return r}
+function stopMenu(key){var s=stopOf(key);if(!s)return;var d=drv(M,s.driver);
+ openSheet('<h4>'+esc(title(s.name))+'</h4><span class="small">'+esc(s.address||'')+'</span>'+
+ '<div class="choice" onclick="moveBy(\''+jsq(key)+'\',-1)">↑ Move up</div><div class="choice" onclick="moveBy(\''+jsq(key)+'\',1)">↓ Move down</div>'+
+ '<div class="choice" onclick="moveTo(\''+jsq(key)+'\')">⇄ Move to another driver…</div>'+
+ (s.address?'<a class="choice" target="_blank" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.address)+'">🗺 Open in Maps</a>':'')+
+ '<div class="choice" style="color:#B42318" onclick="cancelStop(\''+jsq(key)+'\')">✕ Cancel this pickup today</div><button class="cancel" onclick="closeSheet()">Close</button>')}
+function driverChoices(cb,current,auto){var h='';if(auto)h+='<div class="choice" onclick="'+cb+'(\'\')">Usual driver <small>from the client list</small></div>';
+ (M.driver_names||[]).forEach(function(n){var d=drv(M,n);if(n===current)return;h+='<div class="choice" onclick="'+cb+'(\''+jsq(n)+'\')"><span class="pill" style="background:'+((d&&d.color)||'#8492A3')+'"></span>'+esc(title(n))+'<small>'+(d?d.stops.length+' stops':'no route today')+'</small></div>'});return h}
+function moveTo(key){var s=stopOf(key);SH={open:true,key:key,from:s.driver,office:s.name};openSheet('<h4>Move '+esc(title(s.name))+'</h4><span class="small">To which driver? (today only)</span>'+driverChoices('doMove',s.driver)+'<button class="cancel" onclick="closeSheet()">Cancel</button>')}
+function doMove(to){var x=SH;closeSheet();act({type:'move',key:x.key,office:x.office,from:x.from,to:to},title(x.office)+' → '+title(to))}
+function cancelStop(key){var s=stopOf(key);SH={open:true,key:key,office:s.name,driver:s.driver,reason:'Office asked to skip today'};
+ var R=['Office closed today','No specimens today','Office asked to skip today','Holiday / weather','Other'];
+ openSheet('<h4>Cancel '+esc(title(s.name))+' today?</h4><span class="small">It comes off '+esc(title(s.driver))+'’s route for today only.</span>'+R.map(function(r){return'<div class="choice'+(r===SH.reason?' on':'')+'" onclick="SH.reason=\''+jsq(r)+'\';Array.prototype.forEach.call(this.parentNode.querySelectorAll(\'.choice\'),function(c){c.classList.remove(\'on\')});this.classList.add(\'on\')">'+esc(r)+'</div>'}).join('')+
+ '<button class="go red" onclick="doCancel()">Cancel the pickup</button><button class="cancel" onclick="closeSheet()">Keep it</button>')}
+function doCancel(){var x=SH;closeSheet();act({type:'cancel',key:x.key,office:x.office,driver:x.driver,reason:x.reason},title(x.office)+' cancelled for today.')}
+function withClients(cb){if(CL){cb();return}api('phoneClients',[TOKEN,SID],function(x){CL=(x&&x.clients)||[];cb()})}
+function officePicker(titleText,sub,cb){withClients(function(){SH.cb=cb;openSheet('<h4>'+titleText+'</h4><span class="small">'+sub+'</span><input class="inp" id="q" placeholder="Type part of the name or #" oninput="filterOffices()" autocomplete="off"><div class="list" id="ol"></div><button class="cancel" onclick="closeSheet()">Cancel</button>');filterOffices()})}
+function filterOffices(){var q=($('q').value||'').toUpperCase().trim(),n=0,h='';CL.forEach(function(c,i){if(n>=60)return;if(q&&(c.n.toUpperCase().indexOf(q)<0&&c.num.indexOf(q)<0))return;n++;h+='<div class="choice" onclick="pickOffice('+i+')">'+esc(title(c.n))+'<small>#'+esc(c.num)+(c.city?' · '+esc(c.city):'')+(c.a?'':' · inactive')+'</small></div>'});$('ol').innerHTML=h||'<div class="small" style="padding:10px">No office matches.</div>'}
+function pickOffice(i){var c=CL[i];SH.office=c;SH.cb(c)}
+function callIn(name){SH={open:true,driver:name||''};officePicker('+ Call-in pickup','Which office called?',function(c){SH.client=c;openSheet('<h4>'+esc(title(c.n))+'</h4><span class="small">#'+esc(c.num)+(c.city?' · '+esc(c.city):'')+'</span><div class="small" style="margin-top:8px">Ready by (optional)</div><input class="inp" id="rd" placeholder="e.g. 12:30"><div class="small" style="margin-top:10px">Driver</div>'+driverChoices('doCallIn','',true)+'<button class="cancel" onclick="closeSheet()">Cancel</button>')})}
+function doCallIn(driver){var x=SH,rd=($('rd')&&$('rd').value)||'';closeSheet();act({type:'callin',key:x.client.k,office:x.client.n,city:x.client.city,driver:driver,ready:rd},'Call-in '+title(x.client.n)+' added.')}
+function matchOffice(i){var x=M.issues[i];SH={open:true,issue:x};officePicker('Match “'+esc(x.office)+'”','Which office in the client list is it? It is saved as its portal name, so next time it matches by itself.',function(c){var y=SH.issue;closeSheet();act({type:'alias',office:y.office,key:c.k},esc(y.office)+' = '+title(c.n))})}
+function assignDriver(i){var x=M.issues[i];SH={open:true,issue:x};openSheet('<h4>Driver for '+esc(title(x.office))+'</h4><span class="small">Saved as the office’s default driver (as on the computer).</span>'+driverChoices('doAssign','')+'<button class="cancel" onclick="closeSheet()">Cancel</button>')}
+function doAssign(n){var y=SH.issue;closeSheet();act({type:'assign',office:y.office,driver:n},title(y.office)+': '+title(n))}
+function keepAsIs(i){var x=M.issues[i];act({type:'keep',office:x.office},'Kept as is: the driver calls the office first.')}
+
+/* ---------- the WhatsApp message */
+function mapLinks(d,remaining){var pts=[];if(d.start)pts.push(d.start);d.stops.forEach(function(s){if(remaining&&s.check)return;if(s.address)pts.push(s.address)});if(M.lab)pts.push(M.lab);
+ if(remaining&&d.done&&pts.length&&d.start)pts.shift();var out=[],here=null;for(var i=0;i<pts.length;i+=9){var chunk=pts.slice(i,i+9),p=(here?[here]:[]).concat(chunk);if(p.length>1)out.push('https://www.google.com/maps/dir/'+p.map(function(x){return encodeURIComponent(x)}).join('/')+'/');here=chunk[chunk.length-1]}return out}
+function greeting(d,n,again,lang,link,news){var who=title(d.name),day=dayText(M.day,lang);
+ if(lang==='RU')return'Здравствуйте, '+who+'! Ваш '+(again?'обновлённый ':'')+'маршрут NWCL на '+day+': остановок — '+n+'.';
+ if(lang==='ES')return'Hola '+who+', esta es su ruta NWCL '+(again?'actualizada ':'')+'para el '+day+': '+n+' paradas.';
+ return'Hi '+who+', here is your '+(again?'updated ':'')+'NWCL pickup route for '+day+': '+n+' stops'+(news?' ('+news+' new)':'')+'.'}
+function message(d){var lang=SEND.lang||d.lang||'EN',again=!!d.sentAt,rem=SEND.remaining&&d.done>0,list=[];
+ d.stops.forEach(function(s,i){if(rem&&s.check)return;var l=(i+1)+'. '+(s.isNew&&again?'NEW ':'')+title(s.name)+(s.address?' – '+s.address:'')+(s.due?' (by '+s.due+')':'');(s.supply||[]).forEach(function(q){l+=' 📦 '+q});list.push(l)});
+ var link=S.url&&d.token?S.url+'?t='+d.token:'',maps=mapLinks(d,rem);
+ var t=greeting(d,d.stops.length,again,lang,link,again?d.newStops.length:0)+'\n\n'+list.join('\n')+'\nThen NWCL lab.';
+ if(maps.length)t+='\n\n'+(maps.length===1?'Map: '+maps[0]:maps.map(function(u,i){return'Map '+(i+1)+': '+u}).join('\n'));
+ if(link)t+='\n'+(lang==='RU'?'Отмечайте каждую остановку здесь: ':lang==='ES'?'Marque cada parada aquí: ':'Check off each stop here: ')+link;return t}
+function sendView(){var d=M&&drv(M,CUR);if(!d)return'<span class="bk" onclick="go(\'today\')">‹ Today</span><div class="empty">This route is gone.</div>';
+ var text=SEND.edit&&SEND.text?SEND.text:message(d),digits=String(d.phone||'').replace(/\D/g,''),lang=SEND.lang||d.lang||'EN';
+ var url='https://wa.me/'+digits+'?text='+encodeURIComponent(text);
+ var h='<div class="nb"><span class="bk" onclick="go(\'route\',\''+jsq(d.name)+'\')">‹ '+esc(title(d.name))+'</span><span class="nt">Message</span><span class="nr"></span></div><div class="hd"><h1>Send to '+esc(title(d.name))+'</h1></div>';
+ h+='<div class="st"><span class="num" style="background:#25D366;width:32px;height:32px">'+ic('wa')+'</span><div style="flex:1"><b>WhatsApp · '+(digits?esc(fmtPhone(digits)):'no phone number')+'</b><div class="small">'+(digits?'From Maintenance › Drivers':'Add it in Maintenance › Drivers. WhatsApp lets you pick the chat.')+'</div></div></div>';
+ h+='<div class="sec">MESSAGE <span onclick="toggleEdit()">'+(SEND.edit?'Done':'Edit')+'</span></div>';
+ h+=SEND.edit?'<textarea class="bub" id="msg" oninput="SEND.text=this.value">'+esc(text)+'</textarea>':'<div class="bub">'+linkify(esc(text))+'</div>';
+ h+='<div class="sec">ALSO</div><div class="card" style="padding:2px 14px">';
+ if(d.done)h+='<div class="opt" onclick="SEND.remaining=!SEND.remaining;SEND.text=\'\';render()"><span>Only remaining stops</span><span class="tag '+(SEND.remaining?'s':'x')+'">'+(SEND.remaining?'ON':'OFF')+'</span></div>';
+ h+='<div class="opt" onclick="nextLang()"><span>Language</span><span class="small">'+({EN:'English',RU:'Russian',ES:'Spanish'}[lang])+' ›</span></div>';
+ h+='<div class="opt"><span>Check-off link</span><span class="small">'+(S.url&&d.token?'included':'—')+'</span></div></div>';
+ return h+'<div class="foot"><div class="small" style="text-align:center;margin-bottom:8px">WhatsApp opens with the text typed. You press Send there.</div><a class="btn g" style="display:flex" target="_blank" href="'+esc(digits?url:'https://wa.me/?text='+encodeURIComponent(text))+'" onclick="markSent()">'+ic('wa')+' Open WhatsApp</a></div>'}
+function fmtPhone(d){if(d.length===11&&d[0]==='1')d=d.substr(1);return d.length===10?'('+d.substr(0,3)+')'+d.substr(3,3)+'-'+d.substr(6):'+'+d}
+function linkify(t){return t.replace(/(https:\/\/[^\s<]+)/g,function(u){return'<a style="color:#0A84FF">'+(u.length>48?u.substr(0,44)+'…':u)+'</a>'})}
+function toggleEdit(){if(SEND.edit&&$('msg'))SEND.text=$('msg').value;else if(!SEND.edit){SEND.text=message(drv(M,CUR))}SEND.edit=!SEND.edit;render()}
+function nextLang(){var d=drv(M,CUR),l=SEND.lang||d.lang||'EN';SEND.lang={EN:'RU',RU:'ES',ES:'EN'}[l];SEND.text='';SEND.edit=false;render()}
+function markSent(){var d=drv(M,CUR);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||''}});
+ setTimeout(function(){act({type:'sent',driver:d.name,keys:d.stops.map(function(s){return s.key}),token:d.token,stops:stops,lang:SEND.lang||d.lang||'EN'},'Marked as sent to '+title(d.name)+'.')},300)}
+
+/* ---------- orders and settings */
+function ordersView(){var m=M,h='<div class="hd"><h1>Orders</h1><div class="sub">'+(m?shortDay(m.day)+' · from the portal':'')+'</div></div>';
+ if(!m)return h+statusCard()+tabs('orders');
+ var all=m.orders||[],news=all.filter(function(o){return o.new}),calls=m.extra||[],canc=m.cancelled||[];
+ h+='<div class="seg">'+[['all','All '+all.length],['new','New '+news.length],['calls','Call-ins '+calls.length],['canc','Cancelled '+canc.length]].map(function(s){return'<span class="'+(SEG===s[0]?'on':'')+'" onclick="SEG=\''+s[0]+'\';render()">'+s[1]+'</span>'}).join('')+'</div>';
+ h+='<div class="card" style="padding:2px 14px">';var rows='';
+ function dtag(name){var d=name&&drv(m,name);return name?'<span class="tag x"><span class="pill" style="background:'+((d&&d.color)||'#8492A3')+'"></span>'+esc(title(name))+'</span>':''}
+ if(SEG==='calls')calls.forEach(function(c){rows+='<div class="ord"><span class="t">'+t12(c.time,false)+'</span><div class="o"><b>'+esc(title(c.office))+'</b><small>'+esc(c.kind)+(c.by?' · by '+esc(c.by):'')+(c.waiting?' · waiting…':'')+'</small></div>'+(dtag(c.driver)||'<span class="tag x">usual</span>')+'</div>'});
+ else if(SEG==='canc')canc.forEach(function(c){rows+='<div class="ord x"><span class="t">'+t12(c.time,false)+'</span><div class="o"><b>'+esc(title(c.office))+'</b><small>'+esc(c.reason||'cancelled')+(c.by?' · by '+esc(c.by):'')+'</small></div><button class="btn w" onclick="act({type:\'uncancel\',office:\''+jsq(c.office)+'\',key:\''+jsq(c.key||'')+'\'},\'Pickup back on.\')">Undo</button></div>'});
+ else (SEG==='new'?news:all).forEach(function(o){var note=o.disp==='Review'?'<span style="color:#C93400">'+esc(o.reason||'needs review')+'</span>':o.disp==='Ignored'?esc(o.reason||'ignored'):'';if(o.new)note='NEW since the last check'+(note?' · '+note:'');
+  rows+='<div class="ord'+(o.cancelled?' x':'')+'"><span class="t">'+(o.time?t12(o.time,false):esc(o.date.substr(0,5)))+'</span><div class="o"><b>'+esc(title(o.office))+'</b><small>'+(o.cancelled?'cancelled today':note)+'</small></div>'+(o.driver?dtag(o.driver):o.disp==='Review'?'<span class="tag n">Needs you</span>':'<span class="small">—</span>')+'</div>'});
+ h+=(rows||'<div class="empty">Nothing here.</div>')+'</div>';
+ h+='<div class="tools"><button class="btn" onclick="callIn(\'\')">'+ic('plus')+' Call-in pickup</button><button class="btn" onclick="pull()">'+ic('refresh')+' Pull now</button></div>';
+ return h+tabs('orders')}
+function settingsView(){var m=M,h='<div class="hd"><h1>Settings</h1></div>';
+ h+='<div class="sec">DRIVERS TODAY</div><div class="card" style="padding:2px 14px">';
+ (m?m.drivers:[]).forEach(function(d){var ph=String(d.phone||'').replace(/\D/g,'');h+='<div class="ord"><span class="pill" style="background:'+d.color+'"></span><div class="o"><b>'+esc(title(d.name))+'</b><small>'+(d.start?'Starts '+esc(cityOf(d.start)):'Starts at the first stop')+(d.leave?' · '+t12(d.leave):'')+'</small></div><span class="small">'+(ph?'···'+ph.substr(-4):'no phone')+'</span></div>'});
+ if(!m||!m.drivers.length)h+='<div class="small" style="padding:8px 0">No routes yet today.</div>';
+ h+='</div><div class="sec">HOW IT WORKS</div><div class="card" style="font-size:15px;line-height:1.45">The office computer ('+esc((S.seen&&S.seen.host)||(m&&m.host)||'NWCLFL05')+') pulls the portal orders at the Dispatch bot’s times and sends the routes here. <b>Pull now</b> and your changes are done there within about half a minute while it is on. Nothing here is paid: it runs on the free Google Sheet the drivers’ check-off links already use.</div>';
+ h+='<div class="sec">SAFETY</div><div class="card" style="padding:2px 14px"><div class="ord"><div class="o"><b>Phone PIN</b><small>asked once a day on this iPhone</small></div><button class="btn w" onclick="signOut()">Sign out</button></div><div class="ord"><div class="o"><b>No patient details</b><small>offices, addresses, stop times, the drivers’ phones only</small></div><span class="tag s">✓</span></div></div>';
+ h+='<div class="small" style="margin:10px 20px">Add this page to your Home Screen: Share › Add to Home Screen.</div>';
+ return h+tabs('settings')}
+function signOut(){SID='';try{localStorage.removeItem('nwcl-ph-'+TOKEN)}catch(e){}S=null;VIEW='login';render()}
+
+render();if(VALID&&SID)load();every();
+</script></body></html>
