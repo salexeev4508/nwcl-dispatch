@@ -63,6 +63,17 @@ textarea.bub{width:calc(100% - 32px);border:0;font-family:inherit;min-height:260
 .login{max-width:340px;margin:90px auto 0;text-align:center;padding:0 20px}.login h1{margin:0 0 6px;font-size:34px;font-weight:800;letter-spacing:-.6px}.login .inp{text-align:center;font-size:28px;letter-spacing:10px;margin-top:22px}
 .empty{color:var(--mut);text-align:center;padding:30px 20px;font-size:15px}
 .toast{position:fixed;left:16px;right:16px;bottom:100px;background:rgba(28,28,30,.94);color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;z-index:9;display:none}
+.live{display:inline-flex;align-items:center;gap:6px;color:#248A3D;font-weight:600}.live i{width:8px;height:8px;border-radius:4px;background:#30D158;box-shadow:0 0 0 3px rgba(48,209,88,.25)}.live.off{color:#C93400}.live.off i{background:#FF9F0A;box-shadow:0 0 0 3px rgba(255,159,10,.25)}
+.nb .bk{display:flex;align-items:center;gap:2px}.nb .bk .ic{width:22px;height:22px}.nb .nr{text-align:right}.rf{color:var(--tint);cursor:pointer;display:inline-block;padding:4px}.rf .ic{width:24px;height:24px}.rf.dis{opacity:.4}
+.av{width:40px;height:40px;border-radius:20px;color:#fff;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none;align-self:flex-start;margin-top:2px}
+.drow .t1{display:flex;justify-content:space-between}.cnt{color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.pb{height:5px;border-radius:3px;background:#E5E5EA;margin:7px 0 5px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
+.drow+.drow:before{left:66px}.sendp{flex:none}.pill2{display:inline-block;background:#30D158;color:#fff;font-weight:600;font-size:15px;border-radius:15px;padding:6px 14px}
+.srow{display:flex;gap:12px;align-items:center;padding:11px 14px;position:relative}.srow+.srow:before{content:"";position:absolute;left:52px;right:0;top:0;border-top:.5px solid #D8D8DC}
+.srow .so{cursor:default}.num.nx{box-shadow:0 0 0 3px rgba(10,132,255,.25)}
+.st2{font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.st2.g{color:#248A3D}.st2.o{color:#C93400}.st2.n{color:var(--mut);font-weight:400}
+.foot2{font-size:13px;color:var(--mut);margin:6px 32px 0;line-height:1.4}
+.foot .btn.w2{background:rgba(48,209,88,.14);color:#248A3D;box-shadow:none}
 </style></head><body data-t="__TOKEN__" data-v="__VALID__">
 <div id="app"></div><div class="dim" id="dim" onclick="closeSheet()"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div>
 <script>
@@ -87,6 +98,7 @@ var IC={truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="curre
  chev:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
  grip:'<path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
  plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+ back:'<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
  sort:'<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'};
 function ic(n,c){return'<i class="ic'+(c?' '+c:'')+'"><svg viewBox="0 0 24 24">'+IC[n]+'</svg></i>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -145,171 +157,77 @@ function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m
   else{d.sentAt='';d.changed=false;d.newStops=[]}});
  m.pending=(S.ops||[]).length;M=m}
 
-/* ---------- screens */
-function tabs(on){return'<div class="tabs">'+[['today','truck','Today'],['orders','list','Orders'],['settings','gear','Settings']].map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
-function go(v,name){VIEW=v;if(name!==undefined)CUR=name;if(v==='send'){SEND={remaining:true,lang:'',edit:false,text:''}}render();window.scrollTo(0,0)}
+/* ---------- screens (3.210: watch and send only; route changes stay in Lab Suite on the computer) */
+function go(v,name){VIEW=v;if(name!==undefined)CUR=name;render();window.scrollTo(0,0)}
 function render(){var h='';
  if(!VALID){$('app').innerHTML='<div class="login"><h1>NWCL Dispatch</h1><p class="small">This link is not active. In Lab Suite: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › Copy iPhone Link.</p></div>';return}
  if(VIEW==='login'||!SID){$('app').innerHTML=loginView();return}
  if(!S){$('app').innerHTML='<div class="empty">Loading…</div>';return}
- if(VIEW==='route')h=routeView();else if(VIEW==='send')h=sendView();else if(VIEW==='orders')h=ordersView();else if(VIEW==='settings')h=settingsView();else h=todayView();
- $('app').innerHTML=h;if(VIEW==='route')wireDrag()}
+ $('app').innerHTML=VIEW==='route'?routeView():todayView()}
 function loginView(){return'<div class="login"><h1>Dispatch</h1><div class="small">NWCL · enter your PIN (asked once a day on this iPhone)</div>'+
  '<input class="inp" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" onkeyup="if(event.key===\'Enter\')login()">'+
  '<button class="go" onclick="login()">Sign in</button><div class="small" id="lerr" style="color:#D70015;margin-top:12px"></div></div>'}
 function login(){var pin=$('pin').value;api('phoneLogin',[TOKEN,pin],function(x){if(x&&x.ok){SID=x.sid;try{localStorage.setItem('nwcl-ph-'+TOKEN,SID)}catch(e){}VIEW='today';S=null;render();load()}else $('lerr').textContent=(x&&x.error)||'Wrong PIN.'})}
-function statusCard(){var m=M,seen=S.seen,age=seen&&seen.at?(new Date(S.now)-new Date(seen.at))/60000:999,host=(seen&&seen.host)||(m&&m.host)||'the office computer';
- var dot=age<10?'':'a',line;
- if(m&&m.pull)line='<b>Pull asked '+t12(isoT(m.pull))+'</b><div class="small">'+esc(host)+' does it within about half a minute…</div>';
- else line='<b>'+(m&&m.pulled?'Orders pulled '+t12(m.pulled):'No orders pulled yet today')+'</b>'+
-  '<div class="small">'+(age<10?'Office computer '+esc(host):'⚠ '+esc(host)+' last answered '+(seen&&seen.at?t12(isoT(seen.at)):'never')+' — is it on?')+(m&&m.next?' · next check '+t12(m.next):'')+'</div>';
- var h='<div class="st"><span class="dot '+dot+'"></span><div style="flex:1">'+line+'</div><button class="btn'+(m&&m.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+' Pull</button></div>';
- if(m&&m.last&&m.last.result==='error')h+='<div class="err">Last check '+t12(m.last.time)+' could not run: '+esc(m.last.detail)+'</div>';
- if(m&&m.day!==S.today)h+='<div class="info">These routes are for '+shortDay(m.day)+'. Today’s come after the first check (or press Pull now).</div>';
- if(m&&m.pending)h+='<div class="info">'+m.pending+' change'+(m.pending===1?'':'s')+' waiting for the office computer. Times in grey are estimates until then.</div>';
- return h}
-function pull(){if(M&&M.pull)return;act({type:'pull'},'Asked the office computer to pull the portal orders.')}
-function sentTag(d){if(!d.stops.length)return'<span class="tag x">No stops</span>';
- if(!d.sentAt)return'<span class="tag x">Not sent yet</span>';
- if(d.newStops.length)return'<span class="tag n">'+d.newStops.length+' new stop'+(d.newStops.length===1?'':'s')+' since sent</span>';
- if(d.changed)return'<span class="tag n">Changed since sent</span>';
- return'<span class="tag s">Sent '+t12(d.sentAt)+'</span>'}
-function sendLabel(d){return!d.sentAt?'Send on WhatsApp ↗':d.changed?'Send update ↗':'Send again ↗'}
-function todayView(){var m=M,h='<div class="app">NWCL Dispatch</div><div class="hd"><h1>'+(!m||m.day===S.today?'Today':esc(WD.EN[new Date(m.day+'T12:00:00').getDay()]))+'</h1><div class="sub">'+(m?dayText(m.day):'')+'</div></div>';
- if(m){var ns=0;m.drivers.forEach(function(d){ns+=d.stops.length});var need=(m.issues||[]).length;h+='<div class="stat3"><div><b>'+ns+'</b><span>stop'+(ns===1?'':'s')+'</span></div><div><b>'+(m.orders_n||0)+'</b><span>order'+(m.orders_n===1?'':'s')+'</span></div><div><b'+(need?' class="am"':'')+'>'+need+'</b><span>needs you</span></div></div>'}
- h+=statusCard();
- if(!m)return h+'<div class="empty">The office computer has not sent the routes yet. Press Pull now, or wait for its next check.</div>'+tabs('today');
- var iss=m.issues||[];
- if(iss.length){h+='<div class="sec">NEEDS YOU</div>';iss.forEach(function(x,i){var b=x.waiting?'<span class="tag x">Waiting…</span>':x.action==='alias'?'<button class="btn" onclick="matchOffice('+i+')">Match office</button>':x.action==='assign'?'<button class="btn" onclick="assignDriver('+i+')">Pick driver</button>':x.action==='keep'?'<button class="btn" onclick="keepAsIs('+i+')">Keep as is</button>':'<span class="small">Fix on the computer</span>';
-  h+='<div class="att"><span style="flex:1"><b>'+esc(title(x.office))+'</b><span class="t2" style="display:block">'+esc(issueText(x))+'</span></span>'+b+'</div>'})}
- if(m.waiting.length)h+='<div class="att"><span style="flex:1">Call-in '+m.waiting.map(function(s){return'<b>'+esc(title(s.name))+'</b>'}).join(', ')+' goes to its usual driver.</span><span class="tag x">Waiting…</span></div>';
- h+='<div class="sec">DRIVERS</div>';
- if(!m.drivers.length)h+='<div class="card small">No routes yet today.</div>';
- h+='<div class="grp">';m.drivers.forEach(function(d){h+='<div class="drow" onclick="go(\'route\',\''+jsq(d.name)+'\')"><span class="bar" style="background:'+d.color+'"></span><div class="mid"><div class="t1">'+esc(title(d.name))+' '+sentTag(d)+'</div>'+
-  '<div class="t2">'+d.stops.length+' stop'+(d.stops.length===1?'':'s')+(d.miles!=null?' · '+d.miles+' mi':'')+(d.back?' · back '+(d.est?'≈ ':'')+t12(d.back):'')+'</div>'+
-  '<div class="t2">'+(d.done?'✓ '+d.done+' picked up · ':'')+(d.sentAt?'sent '+t12(d.sentAt)+(d.sentVia?' ('+esc(d.sentVia)+')':''):(d.leave?'leaves '+t12(d.leave)+(d.start?' from '+esc(cityOf(d.start)):''):''))+'</div></div>'+ic('chev','chev')+'</div>'});h+='</div>';
- var todo=m.drivers.filter(function(d){return d.stops.length&&(!d.sentAt||d.changed)});
- if(todo.length)h+='<div class="cta" onclick="go(\'send\',\''+jsq(todo[0].name)+'\')">'+ic('wa')+' Send '+esc(title(todo[0].name))+(todo[0].sentAt?'’s update':'’s route')+(todo.length>1?' · '+(todo.length-1)+' more':'')+'</div>';
- var sup=[];m.drivers.forEach(function(d){d.stops.forEach(function(s,i){(s.supply||[]).forEach(function(q){sup.push([s,d,i,q])})})});
- if(sup.length){h+='<div class="sec">SUPPLY DELIVERIES</div><div class="sups">';sup.forEach(function(x){h+='<div class="att sp"><span style="flex:1"><b>'+esc(title(x[0].name))+'</b><span class="t2" style="display:block">'+esc(x[3])+' · '+esc(title(x[1].name))+'</span></span><span class="tag b">Stop '+(x[2]+1)+'</span></div>'});h+='</div>'}
- if(todo.length)h+='<div style="height:64px"></div>';
- return h+tabs('today')}
-function issueText(x){var t=x.type||'';if(x.action==='alias')return'not in the client list';if(t==='Driver required')return'has no driver today';if(t==='Office hours')return x.detail||'outside office hours';return(t?t.toLowerCase()+(x.detail?' — ':''):'')+(x.detail||'')}
+function pull(){if(M&&M.pull){toast('Already asked — the office computer does it in about half a minute.');return}act({type:'pull'},'Asked the office computer to read the portal orders now.')}
 function cityOf(a){var p=String(a||'').split(',');return title((p.length>1?p[p.length-2]:p[0]).trim().replace(/\s+[A-Z]{2}(\s+\d{5})?$/,''))}
 function jsq(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+function live(){var age=S.seen&&S.seen.at?(new Date(S.now)-new Date(S.seen.at))/60000:999;
+ return age<10?'<span class="live"><i></i>Live</span>':'<span class="live off"><i></i>Office computer off?</span>'}
+function needsSend(d){return d.stops.length&&(!d.sentAt||d.changed)}
+function lastDone(d){var b=null;d.stops.forEach(function(s){if(s.check&&(!b||String(s.check.at)>String(b.check.at)))b=s});return b}
+function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
+function todayView(){var m=M,h=nbar('<span class="rf'+(m&&m.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>');
+ h+='<div class="hd"><h1>'+(!m||m.day===S.today?'Today':esc(WD.EN[new Date(m.day+'T12:00:00').getDay()]))+'</h1>';
+ if(!m)return h+'<div class="sub">'+live()+'</div></div><div class="empty">The office computer has not sent the routes yet. Tap ↻ to ask it now, or wait for its next check.</div>'+bottom();
+ var ns=0,nd=0;m.drivers.forEach(function(d){ns+=d.stops.length;nd+=d.done});
+ h+='<div class="sub">'+live()+' · '+esc(shortDay(m.day))+(ns?' · '+nd+' of '+ns+' stops done':'')+'</div></div>';
+ if(m.last&&m.last.result==='error')h+='<div class="err">Last portal check '+t12(m.last.time)+' could not run: '+esc(m.last.detail)+'</div>';
+ if(m.day!==S.today)h+='<div class="info">These routes are for '+shortDay(m.day)+'. Today’s come after the first check (or tap ↻).</div>';
+ if(m.pull)h+='<div class="info">Reading the portal now… the office computer does it in about half a minute.</div>';
+ h+='<div class="sec">Drivers</div>';
+ if(!m.drivers.length)return h+'<div class="card small">No routes yet today.</div>'+bottom();
+ h+='<div class="grp">';m.drivers.forEach(function(d){var n=d.stops.length,pc=n?Math.round(100*d.done/n):0,ld=lastDone(d),sub=[];
+  if(ld)sub.push('Last: '+esc(title(ld.name))+' '+t12(isoT(ld.check.at)));
+  if(d.sentAt)sub.push(d.changed?'<span class="due">changed since sent</span>':'Sent '+t12(d.sentAt));else if(n)sub.push('Route ready, not sent yet');else sub.push('No stops');
+  h+='<div class="drow" onclick="go(\'route\',\''+jsq(d.name)+'\')"><span class="av" style="background:'+d.color+'">'+esc(title(d.name).charAt(0))+'</span><div class="mid">'+
+   '<div class="t1"><span>'+esc(title(d.name))+'</span><span class="cnt">'+d.done+' of '+n+'</span></div><div class="pb"><i style="width:'+pc+'%;background:'+d.color+'"></i></div><div class="t2">'+sub.join(' · ')+'</div></div>'+
+   (needsSend(d)?sendLink(d,'<span class="pill2">'+(d.sentAt?'Update':'Send')+'</span>',true):ic('chev','chev'))+'</div>'});
+ h+='</div><div class="foot2">Updates by itself when a driver marks a stop. Tap a driver to see each stop.</div>';
+ var need=(m.issues||[]).length;if(need)h+='<div class="foot2">'+need+' order'+(need===1?'':'s')+' need'+(need===1?'s':'')+' you in Lab Suite on the computer.</div>';
+ return h+bottom()}
+function bottom(){return'<div class="foot2" style="margin-top:26px">Add this page to your Home Screen: Share › Add to Home Screen. · <a style="color:var(--tint)" onclick="signOut()">Sign out</a></div>'}
+function routeView(){var d=M&&drv(M,CUR);if(!d)return nbar('',1)+'<div class="empty">This route is gone (changed in Lab Suite).</div>';
+ var n=d.stops.length,next=null;d.stops.forEach(function(s){if(!s.check&&!next)next=s});
+ var h=nbar('',1)+'<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+live()+' · '+d.done+' of '+n+' done'+(d.back?' · back at the lab '+(d.est?'~':'')+t12(d.back):'')+'</div></div>';
+ h+='<div class="sec">Stops</div><div class="grp">';
+ d.stops.forEach(function(s,i){var c=s.check,ok=c&&c.status==='Picked up',sub=[esc(s.city||cityOf(s.address))];
+  if(s.due)sub.push('<span class="due">by '+esc(s.due)+'</span>');if(s.supply&&s.supply.length)sub.push('<span class="sup">📦 '+esc(s.supply.join('; '))+'</span>');if(s===next)sub.push('next');
+  var num=c?'<span class="num '+(ok?'d':'y')+'">'+(ok?'✓':'–')+'</span>':'<span class="num'+(s===next?' nx':'')+'">'+(i+1)+'</span>';
+  var right=c?'<span class="st2 '+(ok?'g':'o')+'">'+(ok?'✓ ':'Nothing · ')+t12(isoT(c.at))+'</span>':'<span class="st2 n">'+(s.eta?'~'+t12(s.eta):'')+'</span>';
+  h+='<div class="srow">'+num+'<div class="so"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b><small>'+sub.join(' · ')+'</small></div>'+right+'</div>'});
+ if(!n)h+='<div class="srow"><div class="so small">No stops today.</div></div>';
+ h+='</div><div class="foot2">Green = picked up, orange = nothing to pick up. Times with ~ are estimates.</div><div style="height:96px"></div>';
+ if(n)h+='<div class="foot">'+sendLink(d,ic('wa')+(needsSend(d)?(d.sentAt?' Send the update to ':' Send to ')+esc(title(d.name))+' on WhatsApp':' Send the route again on WhatsApp'),false)+'</div>';
+ return h}
 
-function routeView(){var d=M&&drv(M,CUR);if(!d)return'<span class="bk" onclick="go(\'today\')">‹ Today</span><div class="empty">This route is gone (moved or rebuilt).</div>';
- var h='<div class="nb"><span class="bk" onclick="go(\'today\')">‹ Today</span><span class="nt">'+esc(title(d.name))+'</span><span class="nr"></span></div>'+
-  '<div class="hero"><span class="sw" style="background:'+d.color+'"></span><div><div class="h1">'+d.stops.length+' stop'+(d.stops.length===1?'':'s')+(d.miles!=null?' · '+d.miles+' mi':'')+'</div><div class="t2">'+(d.leave?'Leaves '+t12(d.leave)+' · ':'')+(d.back?'back at NWCL '+(d.est?'≈ ':'')+t12(d.back):'')+'</div></div></div>';
- if(d.wait_shortest)h+='<div class="info">Shortest route asked — the office computer makes it in a moment.</div>';
- else if(d.moved&&M.pending)h+='<div class="info">Saved. Times in grey are estimates until the office computer sends the real ones.</div>';
- h+='<div class="card" style="padding:2px 14px" id="stops">';
- h+='<div class="stop"><span class="num e">S</span><div class="so"><b>Start: '+esc(d.start?title(cityOf(d.start)):'first stop')+'</b><small>'+(d.leave?'leaves '+t12(d.leave):'')+'</small></div></div>';
- d.stops.forEach(function(s,i){var c=s.check,num=c?(c.status==='Picked up'?'num d':'num y'):s.waiting?'num q':'num';
-  var sub=[esc(s.city||cityOf(s.address))];if(s.due)sub.push('<span class="due">by '+esc(s.due)+'</span>');if(s.win&&!s.due)sub.push(esc(s.win));if(s.supply&&s.supply.length)sub.push('<span class="sup">📦 '+esc(s.supply.join('; '))+'</span>');if(s.waiting)sub.push(s.waiting==='call-in'?'call-in, waiting…':'moved here, waiting…');if(s.late)sub.push('<span style="color:#D70015">late for office hours</span>');
-  var right=c?'<div class="tm">✓ '+t12(isoT(c.at),false)+'<small>'+(c.status==='Picked up'?'picked up':'nothing')+'</small></div>':'<div class="tm'+(d.est?' est':'')+'">'+(s.eta?t12(s.eta,false):'')+(s.mi!=null?'<small>'+s.mi+' mi</small>':'')+'</div>';
-  h+='<div class="stop" data-key="'+esc(s.key)+'"><span class="'+num+'">'+(c?'✓':i+1)+'</span><div class="so" onclick="stopMenu(\''+jsq(s.key)+'\')"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b><small>'+sub.join(' · ')+'</small></div>'+right+(c?'':'<span class="grip">'+ic('grip')+'</span>')+'</div>'});
- h+='<div class="stop"><span class="num e">L</span><div class="so"><b>NWCL lab</b><small>'+esc(cityOf(M.lab))+'</small></div><div class="tm'+(d.est?' est':'')+'">'+(d.back?t12(d.back):'')+'</div></div></div>';
- h+='<div class="tools"><button class="btn" onclick="shortest()">'+ic('sort')+' Shortest</button><button class="btn" onclick="callIn(\''+jsq(d.name)+'\')">'+ic('plus')+' Call-in</button><a class="btn" target="_blank" href="'+esc(mapLinks(d,false)[0]||'#')+'">'+ic('map')+' Maps</a></div>';
- h+='<div class="small" style="margin:10px 20px">Drag ☰ to change the order. Tap a stop to move it to another driver or cancel it.'+(d.by_hand?' The order is set by hand: ⇅ Shortest goes back to the shortest route.':'')+'</div>';
- return h+'<div class="foot"><button class="btn g" onclick="go(\'send\',\''+jsq(d.name)+'\')">'+ic('wa')+(d.sentAt&&d.changed?' Send update to ':d.sentAt?' Send again to ':' Send to ')+esc(title(d.name))+' on WhatsApp</button></div>'}
-function shortest(){var d=drv(M,CUR);if(!d)return;act({type:'shortest',driver:d.name},'Shortest route asked for '+title(d.name)+'.')}
-
-/* drag ☰ to reorder (the stops not picked up yet) */
-function wireDrag(){var box=$('stops');if(!box)return;Array.prototype.forEach.call(box.querySelectorAll('.grip'),function(g){g.addEventListener('pointerdown',function(e){e.preventDefault();var row=g.parentNode;row.classList.add('drag');g.setPointerCapture(e.pointerId);
- function move(ev){var rows=Array.prototype.filter.call(box.querySelectorAll('.stop[data-key]'),function(r){return r!==row&&r.querySelector('.grip')});var y=ev.clientY;
-  var before=null;for(var i=0;i<rows.length;i++){var b=rows[i].getBoundingClientRect();if(y<b.top+b.height/2){before=rows[i];break}}
-  if(before)box.insertBefore(row,before);else{var last=rows[rows.length-1];if(last&&last.nextSibling!==row)box.insertBefore(row,last.nextSibling)}}
- function up(){g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);row.classList.remove('drag');
-  var keys=Array.prototype.map.call(box.querySelectorAll('.stop[data-key]'),function(r){return r.getAttribute('data-key')});var d=drv(M,CUR);
-  if(d&&keys.join('|')!==d.stops.map(function(s){return s.key}).join('|'))act({type:'order',driver:d.name,keys:keys},'Order saved for '+title(d.name)+'.');else render()}
- g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)})})}
-function moveBy(key,step){var d=drv(M,CUR);var keys=d.stops.map(function(s){return s.key}),i=keys.indexOf(key),j=i+step;if(i<0||j<0||j>=keys.length)return;keys.splice(i,1);keys.splice(j,0,key);closeSheet();act({type:'order',driver:d.name,keys:keys})}
-
-/* ---------- sheets (stop menu, pickers) */
-function openSheet(h){SH.open=true;$('sheet').innerHTML='<div class="grab"></div>'+h;$('sheet').style.display='block';$('dim').style.display='block'}
-function closeSheet(){SH={};$('sheet').style.display='none';$('dim').style.display='none';render()}
-function stopOf(key){var r=null;M.drivers.forEach(function(d){d.stops.forEach(function(s){if(s.key===key)r=s})});return r}
-function stopMenu(key){var s=stopOf(key);if(!s)return;var d=drv(M,s.driver);
- openSheet('<h4>'+esc(title(s.name))+'</h4><span class="small">'+esc(s.address||'')+'</span>'+
- '<div class="choice" onclick="moveBy(\''+jsq(key)+'\',-1)">↑ Move up</div><div class="choice" onclick="moveBy(\''+jsq(key)+'\',1)">↓ Move down</div>'+
- '<div class="choice" onclick="moveTo(\''+jsq(key)+'\')">⇄ Move to another driver…</div>'+
- (s.address?'<a class="choice" target="_blank" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.address)+'">🗺 Open in Maps</a>':'')+
- '<div class="choice" style="color:#B42318" onclick="cancelStop(\''+jsq(key)+'\')">✕ Cancel this pickup today</div><button class="cancel" onclick="closeSheet()">Close</button>')}
-function driverChoices(cb,current,auto){var h='';if(auto)h+='<div class="choice" onclick="'+cb+'(\'\')">Usual driver <small>from the client list</small></div>';
- (M.driver_names||[]).forEach(function(n){var d=drv(M,n);if(n===current)return;h+='<div class="choice" onclick="'+cb+'(\''+jsq(n)+'\')"><span class="pill" style="background:'+((d&&d.color)||'#8492A3')+'"></span>'+esc(title(n))+'<small>'+(d?d.stops.length+' stops':'no route today')+'</small></div>'});return h}
-function moveTo(key){var s=stopOf(key);SH={open:true,key:key,from:s.driver,office:s.name};openSheet('<h4>Move '+esc(title(s.name))+'</h4><span class="small">To which driver? (today only)</span>'+driverChoices('doMove',s.driver)+'<button class="cancel" onclick="closeSheet()">Cancel</button>')}
-function doMove(to){var x=SH;closeSheet();act({type:'move',key:x.key,office:x.office,from:x.from,to:to},title(x.office)+' → '+title(to))}
-function cancelStop(key){var s=stopOf(key);SH={open:true,key:key,office:s.name,driver:s.driver,reason:'Office asked to skip today'};
- var R=['Office closed today','No specimens today','Office asked to skip today','Holiday / weather','Other'];
- openSheet('<h4>Cancel '+esc(title(s.name))+' today?</h4><span class="small">It comes off '+esc(title(s.driver))+'’s route for today only.</span>'+R.map(function(r){return'<div class="choice'+(r===SH.reason?' on':'')+'" onclick="SH.reason=\''+jsq(r)+'\';Array.prototype.forEach.call(this.parentNode.querySelectorAll(\'.choice\'),function(c){c.classList.remove(\'on\')});this.classList.add(\'on\')">'+esc(r)+'</div>'}).join('')+
- '<button class="go red" onclick="doCancel()">Cancel the pickup</button><button class="cancel" onclick="closeSheet()">Keep it</button>')}
-function doCancel(){var x=SH;closeSheet();act({type:'cancel',key:x.key,office:x.office,driver:x.driver,reason:x.reason},title(x.office)+' cancelled for today.')}
-function withClients(cb){if(CL){cb();return}api('phoneClients',[TOKEN,SID],function(x){CL=(x&&x.clients)||[];cb()})}
-function officePicker(titleText,sub,cb){withClients(function(){SH.cb=cb;openSheet('<h4>'+titleText+'</h4><span class="small">'+sub+'</span><input class="inp" id="q" placeholder="Type part of the name or #" oninput="filterOffices()" autocomplete="off"><div class="list" id="ol"></div><button class="cancel" onclick="closeSheet()">Cancel</button>');filterOffices()})}
-function filterOffices(){var q=($('q').value||'').toUpperCase().trim(),n=0,h='';CL.forEach(function(c,i){if(n>=60)return;if(q&&(c.n.toUpperCase().indexOf(q)<0&&c.num.indexOf(q)<0))return;n++;h+='<div class="choice" onclick="pickOffice('+i+')">'+esc(title(c.n))+'<small>#'+esc(c.num)+(c.city?' · '+esc(c.city):'')+(c.a?'':' · inactive')+'</small></div>'});$('ol').innerHTML=h||'<div class="small" style="padding:10px">No office matches.</div>'}
-function pickOffice(i){var c=CL[i];SH.office=c;SH.cb(c)}
-function callIn(name){SH={open:true,driver:name||''};officePicker('+ Call-in pickup','Which office called?',function(c){SH.client=c;openSheet('<h4>'+esc(title(c.n))+'</h4><span class="small">#'+esc(c.num)+(c.city?' · '+esc(c.city):'')+'</span><div class="small" style="margin-top:8px">Ready by (optional)</div><input class="inp" id="rd" placeholder="e.g. 12:30"><div class="small" style="margin-top:10px">Driver</div>'+driverChoices('doCallIn','',true)+'<button class="cancel" onclick="closeSheet()">Cancel</button>')})}
-function doCallIn(driver){var x=SH,rd=($('rd')&&$('rd').value)||'';closeSheet();act({type:'callin',key:x.client.k,office:x.client.n,city:x.client.city,driver:driver,ready:rd},'Call-in '+title(x.client.n)+' added.')}
-function matchOffice(i){var x=M.issues[i];SH={open:true,issue:x};officePicker('Match “'+esc(x.office)+'”','Which office in the client list is it? It is saved as its portal name, so next time it matches by itself.',function(c){var y=SH.issue;closeSheet();act({type:'alias',office:y.office,key:c.k},esc(y.office)+' = '+title(c.n))})}
-function assignDriver(i){var x=M.issues[i];SH={open:true,issue:x};openSheet('<h4>Driver for '+esc(title(x.office))+'</h4><span class="small">Saved as the office’s default driver (as on the computer).</span>'+driverChoices('doAssign','')+'<button class="cancel" onclick="closeSheet()">Cancel</button>')}
-function doAssign(n){var y=SH.issue;closeSheet();act({type:'assign',office:y.office,driver:n},title(y.office)+': '+title(n))}
-function keepAsIs(i){var x=M.issues[i];act({type:'keep',office:x.office},'Kept as is: the driver calls the office first.')}
-
-/* ---------- the WhatsApp message */
+/* ---------- the WhatsApp message: one tap opens WhatsApp with the route and the check-off link typed */
+function sendLink(d,inner,pill){var text=message(d),digits=String(d.phone||'').replace(/\D/g,'');
+ var url=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent(text):'https://wa.me/?text='+encodeURIComponent(text);
+ return'<a class="'+(pill?'sendp':'btn g'+(needsSend(d)?'':' w2'))+'" target="_blank" href="'+esc(url)+'" onclick="event.stopPropagation();markSent(\''+jsq(d.name)+'\')">'+inner+'</a>'}
 function mapLinks(d,remaining){var pts=[];if(d.start)pts.push(d.start);d.stops.forEach(function(s){if(remaining&&s.check)return;if(s.address)pts.push(s.address)});if(M.lab)pts.push(M.lab);
  if(remaining&&d.done&&pts.length&&d.start)pts.shift();var out=[],here=null;for(var i=0;i<pts.length;i+=9){var chunk=pts.slice(i,i+9),p=(here?[here]:[]).concat(chunk);if(p.length>1)out.push('https://www.google.com/maps/dir/'+p.map(function(x){return encodeURIComponent(x)}).join('/')+'/');here=chunk[chunk.length-1]}return out}
-function greeting(d,n,again,lang,link,news){var who=title(d.name),day=dayText(M.day,lang);
+function greeting(d,n,again,lang,news){var who=title(d.name),day=dayText(M.day,lang);
  if(lang==='RU')return'Здравствуйте, '+who+'! Ваш '+(again?'обновлённый ':'')+'маршрут NWCL на '+day+': остановок — '+n+'.';
  if(lang==='ES')return'Hola '+who+', esta es su ruta NWCL '+(again?'actualizada ':'')+'para el '+day+': '+n+' paradas.';
  return'Hi '+who+', here is your '+(again?'updated ':'')+'NWCL pickup route for '+day+': '+n+' stops'+(news?' ('+news+' new)':'')+'.'}
-function message(d){var lang=SEND.lang||d.lang||'EN',again=!!d.sentAt,rem=SEND.remaining&&d.done>0,list=[];
+function message(d){var lang=d.lang||'EN',again=!!d.sentAt,rem=d.done>0,list=[];
  d.stops.forEach(function(s,i){if(rem&&s.check)return;var l=(i+1)+'. '+(s.isNew&&again?'NEW ':'')+title(s.name)+(s.address?' – '+s.address:'')+(s.due?' (by '+s.due+')':'');(s.supply||[]).forEach(function(q){l+=' 📦 '+q});list.push(l)});
  var link=S.url&&d.token?S.url+'?t='+d.token:'',maps=mapLinks(d,rem);
- var t=greeting(d,d.stops.length,again,lang,link,again?d.newStops.length:0)+'\n\n'+list.join('\n')+'\nThen NWCL lab.';
+ var t=greeting(d,rem?list.length:d.stops.length,again,lang,again?d.newStops.length:0)+'\n\n'+list.join('\n')+'\nThen NWCL lab.';
  if(maps.length)t+='\n\n'+(maps.length===1?'Map: '+maps[0]:maps.map(function(u,i){return'Map '+(i+1)+': '+u}).join('\n'));
  if(link)t+='\n'+(lang==='RU'?'Отмечайте каждую остановку здесь: ':lang==='ES'?'Marque cada parada aquí: ':'Check off each stop here: ')+link;return t}
-function sendView(){var d=M&&drv(M,CUR);if(!d)return'<span class="bk" onclick="go(\'today\')">‹ Today</span><div class="empty">This route is gone.</div>';
- var text=SEND.edit&&SEND.text?SEND.text:message(d),digits=String(d.phone||'').replace(/\D/g,''),lang=SEND.lang||d.lang||'EN';
- var url='https://wa.me/'+digits+'?text='+encodeURIComponent(text);
- var h='<div class="nb"><span class="bk" onclick="go(\'route\',\''+jsq(d.name)+'\')">‹ '+esc(title(d.name))+'</span><span class="nt">Message</span><span class="nr"></span></div><div class="hd"><h1>Send to '+esc(title(d.name))+'</h1></div>';
- h+='<div class="st"><span class="num" style="background:#25D366;width:32px;height:32px">'+ic('wa')+'</span><div style="flex:1"><b>WhatsApp · '+(digits?esc(fmtPhone(digits)):'no phone number')+'</b><div class="small">'+(digits?'From Maintenance › Drivers':'Add it in Maintenance › Drivers. WhatsApp lets you pick the chat.')+'</div></div></div>';
- h+='<div class="sec">MESSAGE <span onclick="toggleEdit()">'+(SEND.edit?'Done':'Edit')+'</span></div>';
- h+=SEND.edit?'<textarea class="bub" id="msg" oninput="SEND.text=this.value">'+esc(text)+'</textarea>':'<div class="bub">'+linkify(esc(text))+'</div>';
- h+='<div class="sec">ALSO</div><div class="card" style="padding:2px 14px">';
- if(d.done)h+='<div class="opt" onclick="SEND.remaining=!SEND.remaining;SEND.text=\'\';render()"><span>Only remaining stops</span><span class="tag '+(SEND.remaining?'s':'x')+'">'+(SEND.remaining?'ON':'OFF')+'</span></div>';
- h+='<div class="opt" onclick="nextLang()"><span>Language</span><span class="small">'+({EN:'English',RU:'Russian',ES:'Spanish'}[lang])+' ›</span></div>';
- h+='<div class="opt"><span>Check-off link</span><span class="small">'+(S.url&&d.token?'included':'—')+'</span></div></div>';
- return h+'<div class="foot"><div class="small" style="text-align:center;margin-bottom:8px">WhatsApp opens with the text typed. You press Send there.</div><a class="btn g" style="display:flex" target="_blank" href="'+esc(digits?url:'https://wa.me/?text='+encodeURIComponent(text))+'" onclick="markSent()">'+ic('wa')+' Open WhatsApp</a></div>'}
-function fmtPhone(d){if(d.length===11&&d[0]==='1')d=d.substr(1);return d.length===10?'('+d.substr(0,3)+')'+d.substr(3,3)+'-'+d.substr(6):'+'+d}
-function linkify(t){return t.replace(/(https:\/\/[^\s<]+)/g,function(u){return'<a style="color:#0A84FF">'+(u.length>48?u.substr(0,44)+'…':u)+'</a>'})}
-function toggleEdit(){if(SEND.edit&&$('msg'))SEND.text=$('msg').value;else if(!SEND.edit){SEND.text=message(drv(M,CUR))}SEND.edit=!SEND.edit;render()}
-function nextLang(){var d=drv(M,CUR),l=SEND.lang||d.lang||'EN';SEND.lang={EN:'RU',RU:'ES',ES:'EN'}[l];SEND.text='';SEND.edit=false;render()}
-function markSent(){var d=drv(M,CUR);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||''}});
- setTimeout(function(){act({type:'sent',driver:d.name,keys:d.stops.map(function(s){return s.key}),token:d.token,stops:stops,lang:SEND.lang||d.lang||'EN'},'Marked as sent to '+title(d.name)+'.')},300)}
-
-/* ---------- orders and settings */
-function ordersView(){var m=M,h='<div class="hd"><h1>Orders</h1><div class="sub">'+(m?shortDay(m.day)+' · from the portal':'')+'</div></div>';
- if(!m)return h+statusCard()+tabs('orders');
- var all=m.orders||[],news=all.filter(function(o){return o.new}),calls=m.extra||[],canc=m.cancelled||[];
- h+='<div class="seg">'+[['all','All '+all.length],['new','New '+news.length],['calls','Call-ins '+calls.length],['canc','Cancelled '+canc.length]].map(function(s){return'<span class="'+(SEG===s[0]?'on':'')+'" onclick="SEG=\''+s[0]+'\';render()">'+s[1]+'</span>'}).join('')+'</div>';
- h+='<div class="card" style="padding:2px 14px">';var rows='';
- function dtag(name){var d=name&&drv(m,name);return name?'<span class="tag x"><span class="pill" style="background:'+((d&&d.color)||'#8492A3')+'"></span>'+esc(title(name))+'</span>':''}
- if(SEG==='calls')calls.forEach(function(c){rows+='<div class="ord"><span class="t">'+t12(c.time,false)+'</span><div class="o"><b>'+esc(title(c.office))+'</b><small>'+esc(c.kind)+(c.by?' · by '+esc(c.by):'')+(c.waiting?' · waiting…':'')+'</small></div>'+(dtag(c.driver)||'<span class="tag x">usual</span>')+'</div>'});
- else if(SEG==='canc')canc.forEach(function(c){rows+='<div class="ord x"><span class="t">'+t12(c.time,false)+'</span><div class="o"><b>'+esc(title(c.office))+'</b><small>'+esc(c.reason||'cancelled')+(c.by?' · by '+esc(c.by):'')+'</small></div><button class="btn w" onclick="act({type:\'uncancel\',office:\''+jsq(c.office)+'\',key:\''+jsq(c.key||'')+'\'},\'Pickup back on.\')">Undo</button></div>'});
- else (SEG==='new'?news:all).forEach(function(o){var note=o.disp==='Review'?'<span style="color:#C93400">'+esc(o.reason||'needs review')+'</span>':o.disp==='Ignored'?esc(o.reason||'ignored'):'';if(o.new)note='NEW since the last check'+(note?' · '+note:'');
-  rows+='<div class="ord'+(o.cancelled?' x':'')+'"><span class="t">'+(o.time?t12(o.time,false):esc(o.date.substr(0,5)))+'</span><div class="o"><b>'+esc(title(o.office))+'</b><small>'+(o.cancelled?'cancelled today':note)+'</small></div>'+(o.driver?dtag(o.driver):o.disp==='Review'?'<span class="tag n">Needs you</span>':'<span class="small">—</span>')+'</div>'});
- h+=(rows||'<div class="empty">Nothing here.</div>')+'</div>';
- h+='<div class="tools"><button class="btn" onclick="callIn(\'\')">'+ic('plus')+' Call-in pickup</button><button class="btn" onclick="pull()">'+ic('refresh')+' Pull now</button></div>';
- return h+tabs('orders')}
-function settingsView(){var m=M,h='<div class="hd"><h1>Settings</h1></div>';
- h+='<div class="sec">DRIVERS TODAY</div><div class="card" style="padding:2px 14px">';
- (m?m.drivers:[]).forEach(function(d){var ph=String(d.phone||'').replace(/\D/g,'');h+='<div class="ord"><span class="pill" style="background:'+d.color+'"></span><div class="o"><b>'+esc(title(d.name))+'</b><small>'+(d.start?'Starts '+esc(cityOf(d.start)):'Starts at the first stop')+(d.leave?' · '+t12(d.leave):'')+'</small></div><span class="small">'+(ph?'···'+ph.substr(-4):'no phone')+'</span></div>'});
- if(!m||!m.drivers.length)h+='<div class="small" style="padding:8px 0">No routes yet today.</div>';
- h+='</div><div class="sec">HOW IT WORKS</div><div class="card" style="font-size:15px;line-height:1.45">The office computer ('+esc((S.seen&&S.seen.host)||(m&&m.host)||'NWCLFL05')+') pulls the portal orders at the Dispatch bot’s times and sends the routes here. <b>Pull now</b> and your changes are done there within about half a minute while it is on. Nothing here is paid: it runs on the free Google Sheet the drivers’ check-off links already use.</div>';
- h+='<div class="sec">SAFETY</div><div class="card" style="padding:2px 14px"><div class="ord"><div class="o"><b>Phone PIN</b><small>asked once a day on this iPhone</small></div><button class="btn w" onclick="signOut()">Sign out</button></div><div class="ord"><div class="o"><b>No patient details</b><small>offices, addresses, stop times, the drivers’ phones only</small></div><span class="tag s">✓</span></div></div>';
- h+='<div class="small" style="margin:10px 20px">Add this page to your Home Screen: Share › Add to Home Screen.</div>';
- return h+tabs('settings')}
+function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||''}});
+ setTimeout(function(){act({type:'sent',driver:d.name,keys:d.stops.map(function(s){return s.key}),token:d.token,stops:stops,lang:d.lang||'EN'},'Sent to '+title(d.name)+' — they tap the link to check off stops.')},300)}
 function signOut(){SID='';try{localStorage.removeItem('nwcl-ph-'+TOKEN)}catch(e){}S=null;VIEW='login';render()}
 
 render();if(VALID&&SID)load();every();
