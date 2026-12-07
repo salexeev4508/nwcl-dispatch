@@ -82,6 +82,8 @@ textarea.bub{width:calc(100% - 32px);border:0;font-family:inherit;min-height:260
 .mapsheet{position:fixed;left:0;right:0;bottom:84px;background:#F2F2F7;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.14);padding:8px 0 10px;z-index:2;max-height:45vh;overflow:auto}
 .av.sm{width:34px;height:34px;font-size:15px}.mpin{width:34px;height:34px;border-radius:17px;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:-apple-system,Segoe UI,Roboto,sans-serif}
 .tabs{z-index:3}
+.spn{min-width:34px;height:28px;border-radius:9px;background:rgba(10,132,255,.12);color:#0A64D8;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none;padding:0 6px}.spn.g{background:rgba(48,209,88,.16);color:#248A3D}.spn.z{background:#EEE;color:#8A8A8E}.spn.r{background:#FFEBEA;color:#D70015}
+.chip{display:inline-block;background:rgba(10,132,255,.12);color:#0A64D8;font-weight:700;border-radius:8px;padding:1px 7px;font-size:12.5px}.chip.z{background:#EEE;color:#8A8A8E;font-weight:600}.adr{display:block;color:#3A3A3C;font-size:14px;margin-top:1px}
 .warn{background:#FFF4E0;color:#8A4B00;border-radius:12px;margin:0 16px 10px;padding:10px 14px;font-size:14px;line-height:1.35}.warn b{font-weight:600}
 .who{font-size:13px;color:var(--mut);margin:-4px 20px 10px}
 .choice small{font-size:13px}.login .inp+.inp{margin-top:10px}
@@ -191,14 +193,14 @@ function render(){var h='';
  if(VIEW==='login'||!SID){$('app').innerHTML=loginView();showMap(false);return}
  if(!S){$('app').innerHTML='<div class="empty">Loading…</div>';showMap(false);return}
  if(/^(settings|person|addperson)$/.test(VIEW)&&!isAdmin())VIEW='today';
- h=VIEW==='route'?routeView():VIEW==='map'?mapView():VIEW==='activity'?activityView():VIEW==='settings'?settingsView():VIEW==='person'?personView():VIEW==='addperson'?addView():todayView();
+ h=VIEW==='route'?routeView():VIEW==='map'?mapView():VIEW==='specimens'||VIEW==='activity'?specimensView():VIEW==='settings'?settingsView():VIEW==='person'?personView():VIEW==='addperson'?addView():todayView();
  $('app').innerHTML=h;showMap(VIEW==='map');if(VIEW==='map')drawMap()}
 function loginView(){var nm='';try{nm=localStorage.getItem('nwcl-ph-name-'+TOKEN)||''}catch(e){}return'<div class="login"><h1>'+(nm?'Hi, '+esc(title(nm)):'Dispatch')+'</h1><div class="small">NWCL Dispatch · enter your PIN (asked once a day on this iPhone)</div>'+
  (PID||!ASKNAME?'':'<input class="inp" id="lname" placeholder="Your name" autocomplete="name" autocapitalize="words">')+'<input class="inp" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" onkeyup="if(event.key===\'Enter\')login()">'+
  '<button class="go" onclick="login()">Sign in</button><div class="small" id="lerr" style="color:#D70015;margin-top:12px"></div></div>'}
 function login(){var pin=$('pin').value,nm=$('lname')?$('lname').value.trim():'';api('phoneLogin',[TOKEN,pin,DEV,PID,nm],function(x){if(x&&(x.who||x.gone)&&!ASKNAME){ASKNAME=true;render();$('lerr').textContent=x.error;return}if(x&&x.gone){PID='';try{localStorage.removeItem('nwcl-ph-pid-'+TOKEN)}catch(e){}}if(x&&x.ok){SID=x.sid;if(x.pid){PID=x.pid;keepPid();try{localStorage.setItem('nwcl-ph-people-'+TOKEN,'1')}catch(e){}}try{localStorage.setItem('nwcl-ph-'+TOKEN,SID);if(x.pid){localStorage.setItem('nwcl-ph-pid-'+TOKEN,x.pid);localStorage.setItem('nwcl-ph-name-'+TOKEN,x.name)}}catch(e){}VIEW='today';S=null;render();load()}else $('lerr').textContent=(x&&x.error)||'Wrong PIN.'})}
 function pull(){if(S&&S.gread&&S.gread.active){act({type:'pull'},'Google is reading the portal now…');return}if(M&&M.pull){toast(officeOn()?'Already asked — the office computer does it in about half a minute.':'Already asked — the office computer is not answering yet.');return}act({type:'pull'},officeOn()?'Asked the office computer to read the portal orders now.':'Asked — the office computer is not answering now. It reads the portal when it is back.')}
-function cityOf(a){var p=String(a||'').split(',');return title((p.length>1?p[p.length-2]:p[0]).trim().replace(/\s+[A-Z]{2}(\s+\d{5})?$/,''))}
+function cityOf(a){var p=String(a||'').split(',').map(function(x){return x.trim()}).filter(Boolean);if(p.length>1&&/^[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/i.test(p[p.length-1]))p.pop();var c=p.length>1?p[p.length-1]:p[0]||'';return title(c.replace(/\s+[A-Z]{2}(\s+\d{5})?$/,''))}
 function jsq(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
 function officeOn(){return!!(S&&S.seen&&S.seen.at&&(new Date(S.now)-new Date(S.seen.at))/60000<10)}
 function offHours(){var sn=S&&S.snap,h=sn&&sn.hours;if(!h)return false;if(sn.on_today===false&&sn.day===S.today)return true;var n=nowMin(),a=mins(h.from),b=mins(h.to);return a!=null&&b!=null&&(n<a||n>b)}
@@ -214,7 +216,7 @@ function nowMin(){return mins(isoT(S.now))}
 var LATE=15;  // minutes past a stop's expected time before the driver shows as behind
 function behind(d){if(!M||M.day!==S.today||!d.sentAt)return 0;var n=nextStop(d);if(!n||!n.eta)return 0;var late=nowMin()-mins(n.eta);return late>LATE?late:0}
 function supplyLeft(){var n=0;M.drivers.forEach(function(d){d.stops.forEach(function(s){if(s.supply&&s.supply.length&&!s.check)n++})});return n}
-function tabs(on){return'<div class="tabs">'+[['today','truck','Today'],['map','map','Map'],['activity','list','Activity']].concat(isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
+function tabs(on){return'<div class="tabs">'+[['today','truck','Today'],['map','map','Map'],['specimens','box','Specimens']].concat(isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
 function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
 function refreshBtn(){return'<span class="rf'+(M&&M.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>'}
 function notes(m){var h=googleNote();
@@ -245,22 +247,44 @@ function todayView(){var m=M,h=nbar(refreshBtn())+'<div class="hd"><h1>'+(!m||m.
 function bottom(){return'<div class="foot2" style="margin-top:26px">Add this page to your Home Screen: Share › Add to Home Screen. · <a style="color:var(--tint)" onclick="signOut()">Sign out</a></div><div style="height:96px"></div>'}
 function routeView(){var d=M&&drv(M,CUR);if(!d)return nbar('',1)+'<div class="empty">This route is gone (changed in Lab Suite).</div>';
  var n=d.stops.length,next=nextStop(d),bh=behind(d);
- var h=nbar('',1)+'<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+live()+' · '+d.done+' of '+n+' done'+(d.back?' · back at the lab '+(d.est?'~':'')+t12(d.back):'')+'</div></div>';
+ var h=nbar('',1)+'<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+live()+' · '+d.done+' of '+n+' done · '+spec(d.stops.reduce(function(a,s){return a+(+s.orders||0)},0))+(d.back?' · back at the lab '+(d.est?'~':'')+t12(d.back):'')+'</div></div>';
  if(d.sentAt)h+='<div class="who">Sent '+t12(d.sentAt)+sentBy(d)+(d.sentVia?' on '+esc(d.sentVia):'')+'</div>';
  h+=googleNote();
  if(bh)h+='<div class="err">'+bh+' min behind: '+esc(title(next.name))+' was expected ~'+t12(next.eta)+'.</div>';
  h+='<div class="sec">Stops</div><div class="grp">';
- d.stops.forEach(function(s,i){var c=s.check,ok=c&&c.status==='Picked up',sub=[esc(s.city||cityOf(s.address))];
+ d.stops.forEach(function(s,i){var c=s.check,ok=c&&c.status==='Picked up',n=+s.orders||0,sub=[n?'<span class="chip">'+spec(n)+'</span>':'<span class="chip z">no orders</span>'];
   if(s.due)sub.push('<span class="due">by '+esc(s.due)+'</span>');if(s.supply&&s.supply.length)sub.push('<span class="sup">📦 '+esc(s.supply.join('; '))+'</span>');if(s.google)sub.push('<span class="due">from the portal (office computer off)</span>');if(s===next)sub.push('next');
   var num=c?'<span class="num '+(ok?'d':'y')+'">'+(ok?'✓':'–')+'</span>':'<span class="num'+(s===next?' nx':'')+'">'+(i+1)+'</span>';
   var right=c?'<span class="st2 '+(ok?'g':'o')+'">'+(ok?'✓ ':'Nothing · ')+t12(isoT(c.at))+'</span>':'<span class="st2 n">'+(s.eta?'~'+t12(s.eta):'')+'</span>';
-  h+='<div class="srow">'+num+'<div class="so"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b><small>'+sub.join(' · ')+'</small></div>'+right+'</div>'});
+  h+='<div class="srow">'+num+'<div class="so"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b>'+(s.address?'<span class="adr">'+esc(s.address)+'</span>':'')+'<small>'+sub.join(' · ')+'</small></div>'+right+'</div>'});
  if(!n)h+='<div class="srow"><div class="so small">No stops today.</div></div>';
  h+='</div><div class="foot2">Green = picked up, orange = nothing to pick up. Times with ~ are estimates.</div><div style="height:96px"></div>';
  if(n)h+='<div class="foot">'+sendLink(d,ic('wa')+(needsSend(d)?(d.sentAt?' Send the update to ':' Send to ')+esc(title(d.name))+' on WhatsApp':' Send the route again on WhatsApp'),false)+'</div>';
  return h}
 
-/* ---------- Activity: everything that happened today, newest first */
+
+/* ---------- 3.217 (Steven picked B): Specimens - every office with orders today: how many, which driver, picked up or waiting.
+   The count is the office's portal orders (the stop's order count), the same number Lab Suite shows. */
+function spec(n){return n+' specimen'+(n===1?'':'s')}
+function specimensView(){var h=nbar(refreshBtn())+'<div class="hd"><h1>Specimens</h1><div class="sub">'+live()+(M&&M.pulled?' · portal read '+t12(M.pulled):'')+'</div></div>';
+ if(!M)return h+'<div class="empty">The office computer has not sent the day yet.</div>'+tabs('specimens');
+ var wait=[],got=[],none=[],up=0,out=0;
+ M.drivers.forEach(function(d){var bh=behind(d),nx=nextStop(d);d.stops.forEach(function(s){var n=+s.orders||0,c=s.check,x={s:s,d:d,n:n};
+  if(c&&c.status==='Picked up'){var at=isoT(c.at),aft=Math.min(n,(M.orders||[]).filter(function(o){return o.key&&o.key===s.key&&!o.cancelled&&o.disp!=='Ignored'&&at&&(o.time||o.seen||'')>at}).length);x.n=n-aft;up+=x.n;got.push(x);if(aft){out+=aft;wait.push({s:s,d:d,n:aft,after:at})}}else if(c){if(n)out+=n;none.push(x)}else{out+=n;x.late=(s===nx&&bh)?bh:0;wait.push(x)}})});
+ var fix={};(M.orders||[]).forEach(function(o){if(o.cancelled||o.disp!=='Review')return;var k=o.office;fix[k]=fix[k]||{n:0,why:o.reason};fix[k].n++});
+ var fixK=Object.keys(fix),fixN=fixK.reduce(function(a,k){return a+fix[k].n},0);
+ h+=googleNote()+'<div class="kp"><div class="g"><b>'+up+'</b><span>picked up</span></div><div class="z"><b style="color:var(--tint)">'+out+'</b><span>still out there</span></div>'+
+  (fixN?'<div class="r" onclick="document.getElementById(\'fixsec\').scrollIntoView()"><b>'+fixN+'</b><span>no driver yet</span></div>':'')+'</div>';
+ function row(n,cls,name,sub){return'<div class="srow"><span class="spn'+(cls?' '+cls:'')+'">'+n+'</span><div class="so"><b>'+esc(title(name))+'</b><small>'+sub+'</small></div></div>'}
+ if(wait.length){h+='<div class="sec">Waiting</div><div class="grp">';wait.forEach(function(x){
+  h+=row(x.n,x.n?'':'z',x.s.name,esc(title(x.d.name))+(x.after?' · <span class="due">'+spec(x.n).replace('specimen','order')+' came in after the '+t12(x.after)+' pickup</span>':x.late?' · <span class="red">'+x.late+' min late</span>':x.s.eta?' · ~'+t12(x.s.eta):'')+(x.n?'':' · always stop, no orders')+(x.s.isNew&&x.d.sentAt?' · <span class="due">not sent yet</span>':''))});h+='</div>'}
+ if(fixK.length){h+='<div class="sec" id="fixsec">No driver yet — fix in Lab Suite</div><div class="grp">';fixK.forEach(function(k){h+=row(fix[k].n,'r',k,esc(fix[k].why||'needs you in Lab Suite on the computer'))});h+='</div>'}
+ if(got.length){got.sort(function(a,b){return String(b.s.check.at).localeCompare(String(a.s.check.at))});h+='<div class="sec">Picked up</div><div class="grp">';
+  got.forEach(function(x){h+=row(x.n,'g',x.s.name,esc(title(x.d.name))+' · '+t12(isoT(x.s.check.at)))});h+='</div>'}
+ if(none.length){h+='<div class="sec">Nothing to pick up</div><div class="grp">';none.forEach(function(x){h+=row(x.n||'–',x.n?'r':'z',x.s.name,esc(title(x.d.name))+' · '+t12(isoT(x.s.check.at))+(x.n?' · <span class="red">the portal has '+spec(x.n).replace('specimen','order')+'</span>':''))});h+='</div>'}
+ if(!wait.length&&!got.length&&!none.length&&!fixK.length)h+='<div class="empty">No orders yet today.</div>';
+ return h+'<div class="foot2">Counts are the offices’ portal orders. Green = picked up.</div><div style="height:96px"></div>'+tabs('specimens')}
+/* ---------- Activity (3.211; its tab was replaced by Specimens in 3.217) */
 function events(){var ev=[];if(!M)return ev;
  M.drivers.forEach(function(d){var who=title(d.name);
   d.stops.forEach(function(s){var c=s.check;if(c&&c.at)ev.push({at:c.at,k:c.status==='Picked up'?'ok':'no',t:c.status==='Picked up'?who+' picked up':who+': nothing to pick up',s:title(s.name)})});
