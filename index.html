@@ -178,7 +178,7 @@ function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m
   else if(op.type==='callin'){var st={key:op.key,name:op.office,city:op.city||'',waiting:'call-in',pt:null,eta:'',tags:[],supply:[]};d=op.driver&&drv(m,op.driver);
    if(d){st.driver=d.name;d.stops.push(st)}else m.waiting.push(st);m.extra.push({office:op.office,time:isoT(op.at),kind:'call-in',by:'iPhone',driver:op.driver||'',waiting:true})}
   else if(op.type==='alias'||op.type==='assign'||op.type==='keep'){m.issues.forEach(function(x){if(x.office===op.office)x.waiting=true})}});
- m.drivers.forEach(function(d){if(d.moved)estimate(d);else tailTimes(d);var ch=(S.checks||{})[d.name]||{};d.done=0;d.stops.forEach(function(s){s.check=ch[s.lid]||null;if(s.check)d.done++});
+ m.drivers.forEach(function(d){if(d.moved)estimate(d);d.back='';d.est=false;d.stops.forEach(function(s){s.eta=''});var ch=(S.checks||{})[d.name]||{};d.done=0;d.stops.forEach(function(s){s.check=ch[s.lid]||null;if(s.check)d.done++});
   var ps=(S.sent||{})[d.name],keys=d.stops.map(function(s){return s.key});d.keys=keys;if(ps&&d.sent&&d.sent.at&&String(d.sent.at).substr(0,19)>String(ps.at||''))ps=null;d.sentBy=ps?ps.by||'':(d.sent&&d.sent.by)||'';
   if(ps&&ps.ids&&ps.ids.length){d.sentAt=isoT(ps.at);d.sentVia=ps.via||'WhatsApp';d.newStops=keys.filter(function(k){return ps.ids.indexOf(k)<0});d.changed=d.newStops.length>0||ps.ids.join('|')!==keys.join('|');d.stops.forEach(function(s){s.isNew=ps.ids.indexOf(s.key)<0})}
   else if(d.sent&&d.sent.at){d.sentAt=isoT(d.sent.at);d.sentVia=d.sent.via;d.newStops=[];d.changed=!d.sent.same||!!d.moved}
@@ -213,8 +213,6 @@ function lastDone(d){var b=null;d.stops.forEach(function(s){if(s.check&&(!b||Str
 function nextStop(d){for(var i=0;i<d.stops.length;i++)if(!d.stops[i].check)return d.stops[i];return null}
 function mins(hm){return hm?(+hm.substr(0,2))*60+(+hm.substr(3,2)):null}
 function nowMin(){return mins(isoT(S.now))}
-var LATE=15;  // minutes past a stop's expected time before the driver shows as behind
-function behind(d){if(!M||M.day!==S.today||!d.sentAt)return 0;var n=nextStop(d);if(!n||!n.eta)return 0;var late=nowMin()-mins(n.eta);return late>LATE?late:0}
 function supplyLeft(){var n=0;M.drivers.forEach(function(d){d.stops.forEach(function(s){if(s.supply&&s.supply.length&&!s.check)n++})});return n}
 function tabs(on){return'<div class="tabs">'+[['today','truck','Today'],['map','map','Map'],['specimens','box','Specimens']].concat(isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
 function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
@@ -226,17 +224,16 @@ function notes(m){var h=googleNote();
 function todayView(){var m=M,h=nbar(refreshBtn())+'<div class="hd"><h1>'+(!m||m.day===S.today?'Today':esc(WD.EN[new Date(m.day+'T12:00:00').getDay()]))+'</h1>';
  var who=S.me&&S.me.name?'<div class="who">Signed in: '+esc(title(S.me.name))+((S.others||[]).length?' · also on: '+esc(S.others.map(title).join(', ')):'')+'</div>':'';
  if(!m)return h+'<div class="sub">'+live()+'</div></div>'+who+googleNote()+'<div class="empty">The office computer has not sent the routes yet. Tap ↻ to ask it now, or wait for its next check.</div>'+bottom()+tabs('today');
- var ns=0,nd=0,send=[],late=[];m.drivers.forEach(function(d){ns+=d.stops.length;nd+=d.done;if(needsSend(d))send.push(d);if(behind(d))late.push(d)});var sup=supplyLeft();
+ var ns=0,nd=0,send=[];m.drivers.forEach(function(d){ns+=d.stops.length;nd+=d.done;if(needsSend(d))send.push(d)});var sout=specCount().out;var sup=supplyLeft();
  h+='<div class="sub">'+live()+' · '+esc(shortDay(m.day))+'</div></div>'+who+notes(m);
  h+='<div class="kp"><div class="g"><b>'+nd+'/'+ns+'</b><span>stops done</span></div>'+
   '<div class="'+(send.length?'o':'z')+'"'+(send.length?' onclick="go(\'route\',\''+jsq(send[0].name)+'\')"':'')+'><b>'+send.length+'</b><span>route'+(send.length===1?'':'s')+' to send</span></div>'+
-  '<div class="'+(late.length?'r':'z')+'"'+(late.length?' onclick="go(\'route\',\''+jsq(late[0].name)+'\')"':'')+'><b>'+late.length+'</b><span>driver'+(late.length===1?'':'s')+' behind</span></div>'+
+  '<div class="z" onclick="go(\'specimens\')"><b'+(sout?' style="color:var(--tint)"':'')+'>'+sout+'</b><span>specimen'+(sout===1?'':'s')+' out there</span></div>'+
   '<div class="z"><b>'+sup+'</b><span>supply drop-off'+(sup===1?'':'s')+'</span></div></div>';
  h+='<div class="sec">Drivers</div>';
  if(!m.drivers.length)return h+'<div class="card small">No routes yet today.</div>'+bottom()+tabs('today');
- h+='<div class="grp">';m.drivers.forEach(function(d){var n=d.stops.length,pc=n?Math.round(100*d.done/n):0,nx=nextStop(d),bh=behind(d),sub=[];
-  if(bh)sub.push('<span class="red">'+bh+' min behind</span>');
-  if(nx)sub.push('Next '+esc(title(nx.name))+(nx.eta?' ~'+t12(nx.eta):''));else if(n)sub.push('<span class="grn">All done</span>');else sub.push('No stops');
+ h+='<div class="grp">';m.drivers.forEach(function(d){var n=d.stops.length,pc=n?Math.round(100*d.done/n):0,nx=nextStop(d),sub=[];
+  if(nx)sub.push('Next '+esc(title(nx.name)));else if(n)sub.push('<span class="grn">All done</span>');else sub.push('No stops');
   if(!d.sentAt&&n)sub.push('<span class="due">not sent yet</span>');else if(!needsSend(d)&&n&&sentBy(d))sub.push('sent '+t12(d.sentAt)+sentBy(d));else if(d.newStops&&d.newStops.length)sub.push('<span class="due">'+d.newStops.length+' new stop'+(d.newStops.length===1?'':'s')+'</span>');else if(d.changed)sub.push('<span class="due">changed</span>');
   h+='<div class="drow" onclick="go(\'route\',\''+jsq(d.name)+'\')"><span class="av" style="background:'+d.color+'">'+esc(title(d.name).charAt(0))+'</span><div class="mid">'+
    '<div class="t1"><span>'+esc(title(d.name))+'</span><span class="cnt">'+d.done+' of '+n+'</span></div><div class="pb"><i style="width:'+pc+'%;background:'+d.color+'"></i></div><div class="t2">'+sub.join(' · ')+'</div></div>'+
@@ -246,19 +243,18 @@ function todayView(){var m=M,h=nbar(refreshBtn())+'<div class="hd"><h1>'+(!m||m.
  return h+bottom()+tabs('today')}
 function bottom(){return'<div class="foot2" style="margin-top:26px">Add this page to your Home Screen: Share › Add to Home Screen. · <a style="color:var(--tint)" onclick="signOut()">Sign out</a></div><div style="height:96px"></div>'}
 function routeView(){var d=M&&drv(M,CUR);if(!d)return nbar('',1)+'<div class="empty">This route is gone (changed in Lab Suite).</div>';
- var n=d.stops.length,next=nextStop(d),bh=behind(d);
- var h=nbar('',1)+'<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+live()+' · '+d.done+' of '+n+' done · '+spec(d.stops.reduce(function(a,s){return a+(+s.orders||0)},0))+(d.back?' · back at the lab '+(d.est?'~':'')+t12(d.back):'')+'</div></div>';
+ var n=d.stops.length,next=nextStop(d);
+ var h=nbar('',1)+'<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+live()+' · '+d.done+' of '+n+' done · '+spec(d.stops.reduce(function(a,s){return a+(+s.orders||0)},0))+'</div></div>';
  if(d.sentAt)h+='<div class="who">Sent '+t12(d.sentAt)+sentBy(d)+(d.sentVia?' on '+esc(d.sentVia):'')+'</div>';
  h+=googleNote();
- if(bh)h+='<div class="err">'+bh+' min behind: '+esc(title(next.name))+' was expected ~'+t12(next.eta)+'.</div>';
  h+='<div class="sec">Stops</div><div class="grp">';
  d.stops.forEach(function(s,i){var c=s.check,ok=c&&c.status==='Picked up',n=+s.orders||0,sub=[n?'<span class="chip">'+spec(n)+'</span>':'<span class="chip z">no orders</span>'];
   if(s.due)sub.push('<span class="due">by '+esc(s.due)+'</span>');if(s.supply&&s.supply.length)sub.push('<span class="sup">📦 '+esc(s.supply.join('; '))+'</span>');if(s.google)sub.push('<span class="due">from the portal (office computer off)</span>');if(s===next)sub.push('next');
   var num=c?'<span class="num '+(ok?'d':'y')+'">'+(ok?'✓':'–')+'</span>':'<span class="num'+(s===next?' nx':'')+'">'+(i+1)+'</span>';
-  var right=c?'<span class="st2 '+(ok?'g':'o')+'">'+(ok?'✓ ':'Nothing · ')+t12(isoT(c.at))+'</span>':'<span class="st2 n">'+(s.eta?'~'+t12(s.eta):'')+'</span>';
+  var right=c?'<span class="st2 '+(ok?'g':'o')+'">'+(ok?'✓ ':'Nothing · ')+t12(isoT(c.at))+'</span>':'<span class="st2 n"></span>';
   h+='<div class="srow">'+num+'<div class="so"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b>'+(s.address?'<span class="adr">'+esc(s.address)+'</span>':'')+'<small>'+sub.join(' · ')+'</small></div>'+right+'</div>'});
  if(!n)h+='<div class="srow"><div class="so small">No stops today.</div></div>';
- h+='</div><div class="foot2">Green = picked up, orange = nothing to pick up. Times with ~ are estimates.</div><div style="height:96px"></div>';
+ h+='</div><div class="foot2">Green = picked up, orange = nothing to pick up.</div><div style="height:96px"></div>';
  if(n)h+='<div class="foot">'+sendLink(d,ic('wa')+(needsSend(d)?(d.sentAt?' Send the update to ':' Send to ')+esc(title(d.name))+' on WhatsApp':' Send the route again on WhatsApp'),false)+'</div>';
  return h}
 
@@ -266,18 +262,20 @@ function routeView(){var d=M&&drv(M,CUR);if(!d)return nbar('',1)+'<div class="em
 /* ---------- 3.217 (Steven picked B): Specimens - every office with orders today: how many, which driver, picked up or waiting.
    The count is the office's portal orders (the stop's order count), the same number Lab Suite shows. */
 function spec(n){return n+' specimen'+(n===1?'':'s')}
+function specCount(){var wait=[],got=[],none=[],up=0,out=0;
+ M.drivers.forEach(function(d){d.stops.forEach(function(s){var n=+s.orders||0,c=s.check,x={s:s,d:d,n:n};
+  if(c&&c.status==='Picked up'){var at=isoT(c.at),aft=Math.min(n,(M.orders||[]).filter(function(o){return o.key&&o.key===s.key&&!o.cancelled&&o.disp!=='Ignored'&&at&&(o.time||o.seen||'')>at}).length);x.n=n-aft;up+=x.n;got.push(x);if(aft){out+=aft;wait.push({s:s,d:d,n:aft,after:at})}}else if(c){if(n)out+=n;none.push(x)}else{out+=n;wait.push(x)}})});
+ return{wait:wait,got:got,none:none,up:up,out:out}}
 function specimensView(){var h=nbar(refreshBtn())+'<div class="hd"><h1>Specimens</h1><div class="sub">'+live()+(M&&M.pulled?' · portal read '+t12(M.pulled):'')+'</div></div>';
  if(!M)return h+'<div class="empty">The office computer has not sent the day yet.</div>'+tabs('specimens');
- var wait=[],got=[],none=[],up=0,out=0;
- M.drivers.forEach(function(d){var bh=behind(d),nx=nextStop(d);d.stops.forEach(function(s){var n=+s.orders||0,c=s.check,x={s:s,d:d,n:n};
-  if(c&&c.status==='Picked up'){var at=isoT(c.at),aft=Math.min(n,(M.orders||[]).filter(function(o){return o.key&&o.key===s.key&&!o.cancelled&&o.disp!=='Ignored'&&at&&(o.time||o.seen||'')>at}).length);x.n=n-aft;up+=x.n;got.push(x);if(aft){out+=aft;wait.push({s:s,d:d,n:aft,after:at})}}else if(c){if(n)out+=n;none.push(x)}else{out+=n;x.late=(s===nx&&bh)?bh:0;wait.push(x)}})});
+ var sc=specCount(),wait=sc.wait,got=sc.got,none=sc.none,up=sc.up,out=sc.out;
  var fix={};(M.orders||[]).forEach(function(o){if(o.cancelled||o.disp!=='Review')return;var k=o.office;fix[k]=fix[k]||{n:0,why:o.reason};fix[k].n++});
  var fixK=Object.keys(fix),fixN=fixK.reduce(function(a,k){return a+fix[k].n},0);
  h+=googleNote()+'<div class="kp"><div class="g"><b>'+up+'</b><span>picked up</span></div><div class="z"><b style="color:var(--tint)">'+out+'</b><span>still out there</span></div>'+
   (fixN?'<div class="r" onclick="document.getElementById(\'fixsec\').scrollIntoView()"><b>'+fixN+'</b><span>no driver yet</span></div>':'')+'</div>';
  function row(n,cls,name,sub){return'<div class="srow"><span class="spn'+(cls?' '+cls:'')+'">'+n+'</span><div class="so"><b>'+esc(title(name))+'</b><small>'+sub+'</small></div></div>'}
  if(wait.length){h+='<div class="sec">Waiting</div><div class="grp">';wait.forEach(function(x){
-  h+=row(x.n,x.n?'':'z',x.s.name,esc(title(x.d.name))+(x.after?' · <span class="due">'+spec(x.n).replace('specimen','order')+' came in after the '+t12(x.after)+' pickup</span>':x.late?' · <span class="red">'+x.late+' min late</span>':x.s.eta?' · ~'+t12(x.s.eta):'')+(x.n?'':' · always stop, no orders')+(x.s.isNew&&x.d.sentAt?' · <span class="due">not sent yet</span>':''))});h+='</div>'}
+  h+=row(x.n,x.n?'':'z',x.s.name,esc(title(x.d.name))+(x.after?' · <span class="due">'+spec(x.n).replace('specimen','order')+' came in after the '+t12(x.after)+' pickup</span>':'')+(x.n?'':' · always stop, no orders')+(x.s.isNew&&x.d.sentAt?' · <span class="due">not sent yet</span>':''))});h+='</div>'}
  if(fixK.length){h+='<div class="sec" id="fixsec">No driver yet — fix in Lab Suite</div><div class="grp">';fixK.forEach(function(k){h+=row(fix[k].n,'r',k,esc(fix[k].why||'needs you in Lab Suite on the computer'))});h+='</div>'}
  if(got.length){got.sort(function(a,b){return String(b.s.check.at).localeCompare(String(a.s.check.at))});h+='<div class="sec">Picked up</div><div class="grp">';
   got.forEach(function(x){h+=row(x.n,'g',x.s.name,esc(title(x.d.name))+' · '+t12(isoT(x.s.check.at)))});h+='</div>'}
@@ -288,8 +286,7 @@ function specimensView(){var h=nbar(refreshBtn())+'<div class="hd"><h1>Specimens
 function events(){var ev=[];if(!M)return ev;
  M.drivers.forEach(function(d){var who=title(d.name);
   d.stops.forEach(function(s){var c=s.check;if(c&&c.at)ev.push({at:c.at,k:c.status==='Picked up'?'ok':'no',t:c.status==='Picked up'?who+' picked up':who+': nothing to pick up',s:title(s.name)})});
-  if(d.sentAt){var ps=(S.sent||{})[d.name];ev.push({at:(ps&&ps.at)||(M.day+'T'+d.sentAt+':00'),k:'sent',t:'Route sent to '+who,s:(ps&&ps.by?'by '+title(ps.by)+' ':'')+(d.sentVia?'on '+d.sentVia:'')})}
-  var bh=behind(d),n=nextStop(d);if(bh)ev.push({at:M.day+'T'+(function(x){return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')})(mins(n.eta)+LATE)+':00',k:'late',t:who+' is behind',s:title(n.name)+' expected ~'+t12(n.eta)})});
+  if(d.sentAt){var ps=(S.sent||{})[d.name];ev.push({at:(ps&&ps.at)||(M.day+'T'+d.sentAt+':00'),k:'sent',t:'Route sent to '+who,s:(ps&&ps.by?'by '+title(ps.by)+' ':'')+(d.sentVia?'on '+d.sentVia:'')})}});
  (M.orders||[]).forEach(function(o){if(!o.time||o.cancelled||o.date&&o.date.indexOf('/')>0&&o.date.substr(6,4)+'-'+o.date.substr(0,2)+'-'+o.date.substr(3,2)!==M.day)return;
   var d=o.driver&&drv(M,o.driver),st=d&&d.stops.filter(function(x){return x.name===o.office})[0],sent=d&&d.sentAt&&!(st&&st.isNew);
   ev.push({at:M.day+'T'+o.time+':00',k:'new',t:(o.google?'New order (Google read the portal) · ':'New order · ')+title(o.office),s:o.driver?'Goes to '+title(o.driver)+(sent?'':' · not sent yet'):(o.disp==='Ignored'?'Not a pickup':'Needs you in Lab Suite')})});
@@ -310,9 +307,9 @@ function loadLeaflet(cb){if(window.L){cb();return}if(LLOAD)return;LLOAD=1;
  s.onload=function(){LLOAD=0;cb()};s.onerror=function(){LLOAD=0;$('mapmsg').textContent='The map needs internet. Try again in a moment.'};document.head.appendChild(s)}
 function mapView(){var h='<div class="mapsheet"><div class="grab"></div>';
  if(!M||!M.drivers.length)return h+'<div class="empty">No routes yet today.</div></div>'+tabs('map');
- h+='<div class="grp" style="margin:0 12px 0">';M.drivers.forEach(function(d){var ld=lastDone(d),nx=nextStop(d),bh=behind(d);
-  h+='<div class="drow" onclick="go(\'route\',\''+jsq(d.name)+'\')"><span class="av sm" style="background:'+d.color+'">'+esc(title(d.name).charAt(0))+'</span><div class="mid"><div class="t1"><span>'+esc(title(d.name))+' · '+d.done+' of '+d.stops.length+'</span>'+(nx&&nx.eta?'<span class="cnt">~'+t12(nx.eta)+'</span>':'')+'</div>'+
-   '<div class="t2">'+(bh?'<span class="red">'+bh+' min behind</span> · ':'')+(ld?'Last: '+esc(title(ld.name))+' '+t12(isoT(ld.check.at)):'Not started')+(nx?' · next '+esc(title(nx.name)):' · all done')+'</div></div></div>'});
+ h+='<div class="grp" style="margin:0 12px 0">';M.drivers.forEach(function(d){var ld=lastDone(d),nx=nextStop(d);
+  h+='<div class="drow" onclick="go(\'route\',\''+jsq(d.name)+'\')"><span class="av sm" style="background:'+d.color+'">'+esc(title(d.name).charAt(0))+'</span><div class="mid"><div class="t1"><span>'+esc(title(d.name))+' · '+d.done+' of '+d.stops.length+'</span></div>'+
+   '<div class="t2">'+(ld?'Last: '+esc(title(ld.name))+' '+t12(isoT(ld.check.at)):'Not started')+(nx?' · next '+esc(title(nx.name)):' · all done')+'</div></div></div>'});
  return h+'</div></div>'+tabs('map')}
 function pin(d,txt){return L.divIcon({className:'',html:'<div class="mpin" style="background:'+d.color+'">'+esc(txt)+'</div>',iconSize:[34,34],iconAnchor:[17,17]})}
 function drawMap(){if(!M)return;loadLeaflet(function(){
@@ -320,7 +317,7 @@ function drawMap(){if(!M)return;loadLeaflet(function(){
  LLAY.clearLayers();var all=[];
  M.drivers.forEach(function(d){var ld=lastDone(d),here=ld&&ld.pt?ld.pt:d.start_pt,line=here?[here]:[];
   d.stops.forEach(function(s){if(!s.pt)return;all.push(s.pt);var c=s.check;
-   L.circleMarker(s.pt,{radius:7,weight:3,color:c?'#fff':d.color,fillColor:c?(c.status==='Picked up'?'#34C759':'#FF9500'):'#fff',fillOpacity:1}).bindPopup(esc(title(s.name))+(c?'<br>'+(c.status==='Picked up'?'✓ ':'Nothing · ')+t12(isoT(c.at)):(s.eta?'<br>~'+t12(s.eta):''))).addTo(LLAY);
+   L.circleMarker(s.pt,{radius:7,weight:3,color:c?'#fff':d.color,fillColor:c?(c.status==='Picked up'?'#34C759':'#FF9500'):'#fff',fillOpacity:1}).bindPopup(esc(title(s.name))+(c?'<br>'+(c.status==='Picked up'?'✓ ':'Nothing · ')+t12(isoT(c.at)):'')).addTo(LLAY);
    if(!c)line.push(s.pt)});
   if(M.lab&&d.lab_pt&&line.length)line.push(d.lab_pt);
   if(line.length>1)L.polyline(line,{color:d.color,weight:4,dashArray:'2 8',lineCap:'round'}).addTo(LLAY);
@@ -412,7 +409,7 @@ function sentBy(d){return d&&d.sentBy?' by '+title(d.sentBy):''}
 function googleNote(){var g=S&&S.gread,w=S&&S.warn&&isAdmin()?'<div class="err">'+esc(S.warn)+'</div>':'';if(!g||!g.active)return w;
  if(g.error)return w+'<div class="err"><b>Office computer is off.</b> Google could not read the portal'+(g.at?' at '+t12(isoT(g.at)):'')+': '+esc(g.error)+'</div>';
  return w+'<div class="warn"><b>Office computer is off — Google is reading the portal.</b> Every 5 minutes while Dispatch is open'+(g.at?' · last read '+t12(isoT(g.at)):'')+(g.n?' · '+g.n+' office'+(g.n===1?'':'s')+' added as NEW':'')+'. New offices go at the end of the usual driver\u2019s route; tap Update to send them.</div>'}
-function tailTimes(d){var prev=null;d.stops.forEach(function(s){if(s.google&&!s.eta){var t=prev&&prev.eta?mins(prev.eta)+(d.stop_min||5):Math.max(nowMin(),mins(d.leave)||0);
+function tailTimes_unused(d){var prev=null;d.stops.forEach(function(s){if(s.google&&!s.eta){var t=prev&&prev.eta?mins(prev.eta)+(d.stop_min||5):Math.max(nowMin(),mins(d.leave)||0);
   if(prev&&prev.pt&&s.pt)t+=Math.max(1,Math.round(miles(prev.pt,s.pt)*1.25/25*60));s.eta=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');s.estG=true}prev=s})}
 
 render();if(VALID&&INVITE)readInvite();else if(VALID&&SID)load();every();
