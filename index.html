@@ -407,7 +407,7 @@ function sendPic(ev,name){ev.stopPropagation();if(!okSend(name)){ev.preventDefau
 function picCaption(d){var lang=d.lang||'EN',again=!!d.sentAt,n=picStops(d).length,u=(S.snap&&S.snap.url)||S.url,link=u&&d.token?u+'?t='+d.token:'';
  var t=greeting(d,n,again,lang,again?d.newStops.length:0);
  if(link)t+='\n'+(lang==='RU'?'Карта (до лаборатории) и отметки: ':lang==='ES'?'Mapa (termina en el laboratorio) y marcar paradas: ':'Map (ends at the lab) and check-off: ')+link;return t}
-function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||''}});
+function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||'',p:s.pt||undefined}});
  setTimeout(function(){act({type:'sent',driver:d.name,keys:d.stops.map(function(s){return s.key}),token:d.token,stops:stops,lang:d.lang||'EN'},'Sent to '+title(d.name)+' — they tap the link to check off stops.')},300)}
 function signOut(){SID='';PEOPLE=null;try{localStorage.removeItem('nwcl-ph-'+TOKEN)}catch(e){}S=null;VIEW='login';render()}
 
