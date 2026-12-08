@@ -328,8 +328,8 @@ function drawMap(){if(!M)return;loadLeaflet(function(){
 /* ---------- the WhatsApp message: one tap opens WhatsApp with the route and the check-off link typed */
 function sendLink(d,inner,pill){var text=message(d),digits=String(d.phone||'').replace(/\D/g,'');
  var url=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent(text):'https://wa.me/?text='+encodeURIComponent(text);
- return'<a class="'+(pill?'sendp':'btn g'+(needsSend(d)?'':' w2'))+'" target="_blank" href="'+esc(url)+'" onclick="event.stopPropagation();if(!okSend(\''+jsq(d.name)+'\')){event.preventDefault();return false}markSent(\''+jsq(d.name)+'\')">'+inner+'</a>'}
-function mapLinks(d,remaining){var pts=[];if(d.start)pts.push(d.start);d.stops.forEach(function(s){if(remaining&&s.check)return;if(s.address)pts.push(s.address)});if(M.lab)pts.push(M.lab);
+ return'<a class="'+(pill?'sendp':'btn g'+(needsSend(d)?'':' w2'))+'" target="_blank" href="'+esc(url)+'" onclick="return sendPic(event,\''+jsq(d.name)+'\')">'+inner+'</a>'}
+function mapLinks_unused(d,remaining){var pts=[];if(d.start)pts.push(d.start);d.stops.forEach(function(s){if(remaining&&s.check)return;if(s.address)pts.push(s.address)});if(M.lab)pts.push(M.lab);
  if(remaining&&d.done&&pts.length&&d.start)pts.shift();var out=[],here=null;for(var i=0;i<pts.length;i+=9){var chunk=pts.slice(i,i+9),p=(here?[here]:[]).concat(chunk);if(p.length>1)out.push('https://www.google.com/maps/dir/'+p.map(function(x){return encodeURIComponent(x)}).join('/')+'/');here=chunk[chunk.length-1]}return out}
 function greeting(d,n,again,lang,news){var who=title(d.name),day=dayText(M.day,lang);
  if(lang==='RU')return'Здравствуйте, '+who+'! Ваш '+(again?'обновлённый ':'')+'маршрут NWCL на '+day+': остановок — '+n+'.';
@@ -337,10 +337,76 @@ function greeting(d,n,again,lang,news){var who=title(d.name),day=dayText(M.day,l
  return'Hi '+who+', here is your '+(again?'updated ':'')+'NWCL pickup route for '+day+': '+n+' stops'+(news?' ('+news+' new)':'')+'.'}
 function message(d){var lang=d.lang||'EN',again=!!d.sentAt,rem=d.done>0,list=[];
  d.stops.forEach(function(s,i){if(rem&&s.check)return;var l=(i+1)+'. '+(s.isNew&&again?'NEW ':'')+title(s.name)+(s.address?' – '+s.address:'')+(s.due?' (by '+s.due+')':'');(s.supply||[]).forEach(function(q){l+=' 📦 '+q});list.push(l)});
- var u=(S.snap&&S.snap.url)||S.url,link=u&&d.token?u+'?t='+d.token:'',maps=mapLinks(d,rem);
+ var u=(S.snap&&S.snap.url)||S.url,link=u&&d.token?u+'?t='+d.token:'';  // 3.226: one link, the driver page has the map
  var t=greeting(d,rem?list.length:d.stops.length,again,lang,again?d.newStops.length:0)+'\n\n'+list.join('\n')+'\nThen NWCL lab.';
- if(maps.length)t+='\n\n'+(maps.length===1?'Map: '+maps[0]:maps.map(function(u,i){return'Map '+(i+1)+': '+u}).join('\n'));
- if(link)t+='\n'+(lang==='RU'?'Отмечайте каждую остановку здесь: ':lang==='ES'?'Marque cada parada aquí: ':'Check off each stop here: ')+link;return t}
+ if(link)t+='\n'+(lang==='RU'?'Карта (до лаборатории) и отметки: ':lang==='ES'?'Mapa (termina en el laboratorio) y marcar paradas: ':'Map (ends at the lab) and check-off: ')+link;return t}
+/* ---------- 3.227: the route goes to the driver as a PICTURE (the route card from Send Route on the office PC),
+   drawn here on the iPhone from the day's snapshot.  Send opens the iPhone share menu with the picture and one short
+   line + the map / check-off link: tap WhatsApp, then the driver.  No estimated times on the picture.
+   If this phone can't share pictures from a web page, Send opens WhatsApp with the text as before. */
+var PICLOGO=new Image();PICLOGO.src='data:image/png;base64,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';
+var PICW={EN:{stops:['stop','stops'],orders:['order','orders'],isnew:'NEW',notes:'Notes:',door:'Door code:',box:'Box:',supply:'Bring:',foot:'Stops are listed in route order. Then back to the NWCL lab.'},
+ RU:{stops:['остановка','остановки','остановок'],orders:['заказ','заказа','заказов'],isnew:'НОВАЯ',notes:'Заметки:',door:'Код двери:',box:'Ящик:',supply:'Привезти:',foot:'Остановки идут по порядку маршрута. Затем в лабораторию NWCL.'},
+ ES:{stops:['parada','paradas'],orders:['orden','órdenes'],isnew:'NUEVA',notes:'Notas:',door:'Código de puerta:',box:'Caja:',supply:'Llevar:',foot:'Las paradas están en orden de ruta. Luego regrese al laboratorio NWCL.'}};
+function picN(n,f){if(f.length===3){var a=n%10,b=n%100;return f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2]}return f[n===1?0:1]}
+function picStops(d){var again=!!d.sentAt,rem=d.done>0,out=[];d.stops.forEach(function(s,i){if(rem&&s.check)return;out.push({n:i+1,s:s,isnew:again&&s.isNew})});return out}
+function picWrap(c,text,maxw){var words=String(text||'').split(/\s+/).filter(Boolean),lines=[],cur='';
+ words.forEach(function(w){var t=cur?cur+' '+w:w;if(cur&&c.measureText(t).width>maxw){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines}
+function routePicture(d){var lang=PICW[d.lang]?d.lang:'EN',w=PICW[lang],F='-apple-system,"Helvetica Neue",Arial,sans-serif',W=820;
+ var list=picStops(d),orders=0;list.forEach(function(x){orders+=+x.s.orders||0});
+ var m=document.createElement('canvas').getContext('2d');
+ /* lay out first, to know the height */
+ var rows=list.map(function(x){var s=x.s,lines=[],bx=30+46+18,bw=W-bx-30-70-12;
+  m.font='800 23px '+F;var tags=(s.tags||[]).filter(function(t){return t&&t!=='Inactive'});if(x.isnew)tags.unshift(w.isnew);
+  var name=picWrap(m,title(s.name),bw);
+  m.font='21px '+F;var addr=picWrap(m,s.address||'',bw);
+  m.font='19px '+F;var det=[];[['notes',w.notes],['door',w.door],['box',w.box]].forEach(function(k){if(s[k[0]])det.push([k[1],String(s[k[0]])])});
+  if((s.supply||[]).length)det.push([w.supply,s.supply.join(', ')]);
+  var detl=[];det.forEach(function(p){m.font='700 19px '+F;var lw=m.measureText(p[0]+' ').width;m.font='19px '+F;
+   picWrap(m,p[1],bw-lw).forEach(function(l,i){detl.push({label:i?'':p[0],lw:lw,text:l})})});
+  var h=18+name.length*29+(tags.length?32:0)+addr.length*27+detl.length*25+18;return{x:x,name:name,tags:tags,addr:addr,det:detl,h:Math.max(h,82)}});
+ var head=110,foot=64,H=head+rows.reduce(function(a,r){return a+r.h},0)+foot;
+ var sc=Math.min(2,Math.sqrt(16000000/(W*H)));
+ var cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);var c=cv.getContext('2d');c.scale(sc,sc);
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ var g=c.createLinearGradient(0,0,W,head);g.addColorStop(0,'#E3EEFD');g.addColorStop(1,'#F5F9FF');c.fillStyle=g;c.fillRect(0,0,W,head);
+ c.fillStyle='#F6B519';c.fillRect(0,head-4,W,4);
+ if(PICLOGO.complete&&PICLOGO.naturalWidth)c.drawImage(PICLOGO,30,24,PICLOGO.naturalWidth/2,58);
+ else{c.fillStyle='#0D2A52';c.font='800 22px '+F;c.fillText('New Wave Clinical Laboratory',30,62)}
+ c.textAlign='right';c.fillStyle='#0D2A52';c.font='800 30px '+F;c.fillText(title(d.name),W-30,52);
+ c.fillStyle='#4A6488';c.font='19px '+F;c.fillText(dayText(M.day,lang)+' · '+list.length+' '+picN(list.length,w.stops)+' · '+orders+' '+picN(orders,w.orders),W-30,82);
+ c.textAlign='left';var y=head;
+ rows.forEach(function(r,i){var s=r.x.s,bx=30+46+18;
+  if(i%2){c.fillStyle='#F2F7FE';c.fillRect(0,y,W,r.h)}c.fillStyle='#DCE7F6';c.fillRect(0,y+r.h-1,W,1);
+  var cg=c.createLinearGradient(30,y+18,76,y+64);cg.addColorStop(0,'#1E6FE8');cg.addColorStop(1,'#1657C4');c.fillStyle=cg;
+  c.beginPath();c.arc(53,y+41,23,0,Math.PI*2);c.fill();
+  c.fillStyle='#fff';c.font='800 22px '+F;c.textAlign='center';c.fillText(String(r.x.n),53,y+49);c.textAlign='left';
+  var ty=y+18;c.fillStyle='#0D2A52';c.font='800 23px '+F;r.name.forEach(function(l){ty+=24;c.fillText(l,bx,ty);ty+=5});
+  if(r.tags.length){var tx=bx;ty+=4;c.font='15px '+F;r.tags.forEach(function(t){var tw=c.measureText(t).width+20;
+   c.fillStyle=t===w.isnew?'#DCFCE7':'#FFF4D6';picRound(c,tx,ty,tw,24,12);c.fill();c.fillStyle=t===w.isnew?'#166534':'#8A5A00';c.fillText(t,tx+10,ty+17);tx+=tw+8});ty+=28}
+  c.fillStyle='#0F1B2A';c.font='21px '+F;r.addr.forEach(function(l){ty+=23;c.fillText(l,bx,ty);ty+=4});
+  r.det.forEach(function(dl){ty+=22;if(dl.label){c.fillStyle='#8A5A00';c.font='700 19px '+F;c.fillText(dl.label,bx,ty)}
+   c.fillStyle='#334155';c.font='19px '+F;c.fillText(dl.text,bx+dl.lw,ty);ty+=3});
+  var o=+s.orders||0;c.textAlign='center';c.fillStyle='#0D2A52';c.font='800 26px '+F;c.fillText(String(o),W-30-35,y+46);
+  c.fillStyle='#4A6488';c.font='600 14px '+F;c.fillText(picN(o,w.orders),W-30-35,y+64);c.textAlign='left';y+=r.h});
+ c.fillStyle='#4A6488';c.font='16px '+F;c.fillText(w.foot,30,y+38);
+ return cv}
+function picRound(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function picFile(d){var u=routePicture(d).toDataURL('image/png'),b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+ var name='Route '+title(d.name).replace(/[^A-Za-z0-9 ]+/g,'').trim()+' '+M.day+'.png';
+ return new File([a],name.replace(/\s+/g,'_'),{type:'image/png'})}
+var PICOK=null;function canSharePic(){if(PICOK===null){try{PICOK=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'x.png',{type:'image/png'})]}))}catch(e){PICOK=false}}return PICOK}
+/* tap on Send: picture + short text through the share menu; false = let the link open WhatsApp with text */
+function sendPic(ev,name){ev.stopPropagation();if(!okSend(name)){ev.preventDefault();return false}
+ var d=drv(M,name);if(!d||!canSharePic()){markSent(name);return true}
+ var file;try{file=picFile(d)}catch(e){markSent(name);return true}
+ ev.preventDefault();var href=ev.currentTarget&&ev.currentTarget.href;
+ navigator.share({files:[file],text:picCaption(d)}).then(function(){markSent(name)},function(e){
+  if(e&&e.name==='AbortError')return;toast('Could not share the picture. Opening WhatsApp with the text.');markSent(name);if(href)location.href=href});
+ return false}
+function picCaption(d){var lang=d.lang||'EN',again=!!d.sentAt,n=picStops(d).length,u=(S.snap&&S.snap.url)||S.url,link=u&&d.token?u+'?t='+d.token:'';
+ var t=greeting(d,n,again,lang,again?d.newStops.length:0);
+ if(link)t+='\n'+(lang==='RU'?'Карта (до лаборатории) и отметки: ':lang==='ES'?'Mapa (termina en el laboratorio) y marcar paradas: ':'Map (ends at the lab) and check-off: ')+link;return t}
 function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||''}});
  setTimeout(function(){act({type:'sent',driver:d.name,keys:d.stops.map(function(s){return s.key}),token:d.token,stops:stops,lang:d.lang||'EN'},'Sent to '+title(d.name)+' — they tap the link to check off stops.')},300)}
 function signOut(){SID='';PEOPLE=null;try{localStorage.removeItem('nwcl-ph-'+TOKEN)}catch(e){}S=null;VIEW='login';render()}
