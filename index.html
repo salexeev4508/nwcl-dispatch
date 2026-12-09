@@ -87,6 +87,10 @@ textarea.bub{width:calc(100% - 32px);border:0;font-family:inherit;min-height:260
 .warn{background:#FFF4E0;color:#8A4B00;border-radius:12px;margin:0 16px 10px;padding:10px 14px;font-size:14px;line-height:1.35}.warn b{font-weight:600}
 .who{font-size:13px;color:var(--mut);margin:-4px 20px 10px}
 .choice small{font-size:13px}.login .inp+.inp{margin-top:10px}
+.late{background:#FFF4E5;color:#9A3412;border-radius:12px;margin:0 16px 10px;padding:10px 14px;font-size:14px}
+.pnav{display:flex;align-items:center;justify-content:space-between;margin:6px 16px 0;font-size:17px}
+.pnav span{color:var(--tint);font-size:30px;padding:0 14px;cursor:pointer;line-height:1}.pnav span.dis{color:#C7C7CC;cursor:default}
+.pok{color:#248A3D;font-size:15px}.pmiss{color:#FF3B30;font-size:15px}.num.r{background:#FF3B30}
 </style></head><body data-t="__TOKEN__" data-v="__VALID__" data-i="__INVITE__">
 <div id="mapbox"><div id="mapmsg">Loading the map…</div><div id="map"></div></div><div id="app"></div><div class="dim" id="dim" onclick="closeSheet()"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div>
 <script>
@@ -186,14 +190,14 @@ function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m
  m.pending=(S.ops||[]).length;M=m}
 
 /* ---------- screens (3.211, Steven picked D: a dashboard first, with Map and Activity tabs; still watch and send only) */
-function go(v,name){if(v==='settings'&&VIEW!=='person'&&VIEW!=='addperson')PEOPLE=null;if(v!=='person')INVMSG=v==='settings'?null:INVMSG;VIEW=v;if(name!==undefined)CUR=name;render();window.scrollTo(0,0)}
+function go(v,name){if(v==='prev'&&VIEW==='settings')PREV=null;if(v==='settings'&&VIEW!=='person'&&VIEW!=='addperson')PEOPLE=null;if(v!=='person')INVMSG=v==='settings'?null:INVMSG;VIEW=v;if(name!==undefined)CUR=name;render();window.scrollTo(0,0)}
 function render(){var h='';
  if(!VALID){$('app').innerHTML='<div class="login"><h1>NWCL Dispatch</h1><p class="small">This link is not active. In Lab Suite: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › Copy iPhone Link.</p></div>';showMap(false);return}
  if(INVITE){$('app').innerHTML=inviteView();showMap(false);return}
  if(VIEW==='login'||!SID){$('app').innerHTML=loginView();showMap(false);return}
  if(!S){$('app').innerHTML='<div class="empty">Loading…</div>';showMap(false);return}
- if(/^(settings|person|addperson)$/.test(VIEW)&&!isAdmin())VIEW='today';
- h=VIEW==='route'?routeView():VIEW==='map'?mapView():VIEW==='specimens'||VIEW==='activity'?specimensView():VIEW==='settings'?settingsView():VIEW==='person'?personView():VIEW==='addperson'?addView():todayView();
+ if(/^(settings|person|addperson|prev|prevdrv)$/.test(VIEW)&&!isAdmin())VIEW='today';
+ h=VIEW==='route'?routeView():VIEW==='map'?mapView():VIEW==='specimens'||VIEW==='activity'?specimensView():VIEW==='settings'?settingsView():VIEW==='person'?personView():VIEW==='addperson'?addView():VIEW==='prev'?prevView():VIEW==='prevdrv'?prevDrvView():todayView();
  $('app').innerHTML=h;showMap(VIEW==='map');if(VIEW==='map')drawMap()}
 function loginView(){var nm='';try{nm=localStorage.getItem('nwcl-ph-name-'+TOKEN)||''}catch(e){}return'<div class="login"><h1>'+(nm?'Hi, '+esc(title(nm)):'Dispatch')+'</h1><div class="small">NWCL Dispatch · enter your PIN (asked once a day on this iPhone)</div>'+
  (PID||!ASKNAME?'':'<input class="inp" id="lname" placeholder="Your name" autocomplete="name" autocapitalize="words">')+'<input class="inp" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" onkeyup="if(event.key===\'Enter\')login()">'+
@@ -217,15 +221,15 @@ function supplyLeft(){var n=0;M.drivers.forEach(function(d){d.stops.forEach(func
 function tabs(on){return'<div class="tabs">'+[['today','truck','Today'],['map','map','Map'],['specimens','box','Specimens']].concat(isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
 function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
 function refreshBtn(){return'<span class="rf'+(M&&M.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>'}
-function notes(m){var h=googleNote();
+function notes(m){var h=googleNote()+lateNote(m);
  if(m.last&&m.last.result==='error')h+='<div class="err">Last portal check '+t12(m.last.time)+' could not run: '+esc(m.last.detail)+'</div>';
  if(m.day!==S.today)h+='<div class="info">These routes are for '+shortDay(m.day)+'. Today’s come after the first check (or tap ↻).</div>';
  if(m.pull&&!(S.gread&&S.gread.active))h+=officeOn()?'<div class="info">Reading the portal now… the office computer does it in about half a minute.</div>':offHours()?'<div class="info">Your ↻ waits for the office computer’s next check ('+t12(S.snap.hours.from)+').</div>':'<div class="err">The office computer is not answering, so the portal is not being read. Your ↻ waits until the computer is back on.</div>';return h}
-function todayView(){var m=M,h=nbar(refreshBtn())+'<div class="hd"><h1>'+(!m||m.day===S.today?'Today':esc(WD.EN[new Date(m.day+'T12:00:00').getDay()]))+'</h1>';
+function todayView(){var m=M,h=nbar(refreshBtn())+'<div class="hd"><h1>'+(!m||m.day===S.today&&!S.late?'Today':esc(WD.EN[new Date(m.day+'T12:00:00').getDay()]))+'</h1>';
  var who=S.me&&S.me.name?'<div class="who">Signed in: '+esc(title(S.me.name))+((S.others||[]).length?' · also on: '+esc(S.others.map(title).join(', ')):'')+'</div>':'';
  if(!m)return h+'<div class="sub">'+live()+'</div></div>'+who+googleNote()+'<div class="empty">The office computer has not sent the routes yet. Tap ↻ to ask it now, or wait for its next check.</div>'+bottom()+tabs('today');
  var ns=0,nd=0,send=[];m.drivers.forEach(function(d){ns+=d.stops.length;nd+=d.done;if(needsSend(d))send.push(d)});var sout=specCount().out;var sup=supplyLeft();
- h+='<div class="sub">'+live()+' · '+esc(shortDay(m.day))+'</div></div>'+who+notes(m);
+ h+='<div class="sub">'+live()+' · '+esc(shortDay(m.day))+(S.late&&m.day===S.late.day?' · still open':'')+'</div></div>'+who+notes(m);
  h+='<div class="kp"><div class="g"><b>'+nd+'/'+ns+'</b><span>stops done</span></div>'+
   '<div class="'+(send.length?'o':'z')+'"'+(send.length?' onclick="go(\'route\',\''+jsq(send[0].name)+'\')"':'')+'><b>'+send.length+'</b><span>route'+(send.length===1?'':'s')+' to send</span></div>'+
   '<div class="z" onclick="go(\'specimens\')"><b'+(sout?' style="color:var(--tint)"':'')+'>'+sout+'</b><span>specimen'+(sout===1?'':'s')+' out there</span></div>'+
@@ -409,6 +413,37 @@ function picCaption(d){var lang=d.lang||'EN',again=!!d.sentAt,n=picStops(d).leng
  if(link)t+='\n'+(lang==='RU'?'Карта (до лаборатории) и отметки: ':lang==='ES'?'Mapa (termina en el laboratorio) y marcar paradas: ':'Map (ends at the lab) and check-off: ')+link;return t}
 function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||'',p:s.pt||undefined}});
  setTimeout(function(){act({type:'sent',driver:d.name,keys:d.stops.map(function(s){return s.key}),token:d.token,stops:stops,lang:d.lang||'EN'},'Sent to '+title(d.name)+' — they tap the link to check off stops.')},300)}
+/* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
+   earlier days: Settings › Previous days (last 14 days; the office computer sends what it keeps in Pickup history). */
+function lateNote(m){var L=S&&S.late;if(!L||m.day!==L.day)return'';var o=(L.out||[]).map(title),who=o.length>3?o.length+' people are':o.length>1?o.slice(0,-1).join(', ')+' and '+o[o.length-1]+' are':o.length?o[0]+' is':'Someone is';
+ return'<div class="late">'+esc(who)+' still out. '+WD.EN[new Date(m.day+'T12:00:00').getDay()]+' stays open until every stop is checked off (6 AM at the latest).</div>'}
+var PREV=null,PDAY=0,PDRV=0,PCOL=['#9B7FD4','#2BA36B','#0A84FF','#FF9F0A','#FF375F','#5E5CE6','#30B0C7','#A2845E'];
+function pcol(n){var h=0;String(n).split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0});return PCOL[h%PCOL.length]}
+function prevLoad(){api('phonePrev',[TOKEN,SID],function(x){if(x&&x.login){signOut();return}PREV=x&&x.ok?x.days||[]:[];if(PDAY>=PREV.length)PDAY=0;render()},function(){PREV=PREV||[];toast('No signal — try again in a moment.');render()})}
+function pnb(t,back,label){return'<div class="nb"><span class="bk" onclick="go(\''+back+'\')">'+ic('back')+esc(label)+'</span><span class="nt">'+esc(t)+'</span><span class="nr"></span></div>'}
+function pstat(st){var done=0,miss=[],last='';st.forEach(function(s){if(s[1]){done++;if(String(s[2]||'')>last)last=String(s[2])}else miss.push(s[0])});return{done:done,miss:miss,last:last}}
+function pdate(day){var d=new Date(day+'T12:00:00');return MO.EN[d.getMonth()].substr(0,3)+' '+d.getDate()+', '+d.getFullYear()}
+function pday(k){var n=PDAY+k;if(!PREV||n<0||n>=PREV.length)return;PDAY=n;render()}
+function prevView(){var h=pnb('Previous days','settings','Settings');
+ if(!PREV){prevLoad();return h+'<div class="empty">Loading…</div>'+tabs('settings')}
+ if(!PREV.length)return h+'<div class="empty">No earlier days yet. A day shows here once its routes were sent to the drivers.</div>'+tabs('settings');
+ var x=PREV[PDAY],tot=0,done=0,miss=0,last='';
+ x.drivers.forEach(function(d){var p=pstat(d.stops);tot+=d.stops.length;done+=p.done;miss+=p.miss.length;if(p.last>last)last=p.last});
+ h+='<div class="pnav"><span class="'+(PDAY<PREV.length-1?'':'dis')+'" onclick="pday(1)">‹</span><b>'+esc(pdate(x.day))+'</b><span class="'+(PDAY>0?'':'dis')+'" onclick="pday(-1)">›</span></div>';
+ h+='<div class="hd"><h1>'+WD.EN[new Date(x.day+'T12:00:00').getDay()]+'</h1><div class="sub">'+(!miss&&last?'Finished '+t12(isoT(last))+' · ':'')+x.drivers.length+' driver'+(x.drivers.length===1?'':'s')+'</div></div>';
+ h+='<div class="kp"><div class="g"><b>'+done+'/'+tot+'</b><span>checked off</span></div><div class="'+(miss?'r':'z')+'"><b>'+miss+'</b><span>not checked off</span></div></div>';
+ h+='<div class="sec">Drivers</div><div class="grp">';
+ x.drivers.forEach(function(d,i){var p=pstat(d.stops),n=d.stops.length;
+  h+='<div class="drow" onclick="PDRV='+i+';go(\'prevdrv\')"><span class="av" style="background:'+pcol(d.name)+'">'+esc(title(d.name).charAt(0))+'</span><div class="mid"><div class="t1"><span>'+esc(title(d.name))+'</span><span class="'+(p.miss.length?'pmiss':'pok')+'">'+p.done+' of '+n+'</span></div><div class="t2">'+
+   (p.miss.length?esc(title(p.miss[0]))+' not checked off'+(p.miss.length>1?' (+'+(p.miss.length-1)+' more)':''):p.last?'Last stop '+t12(isoT(p.last)):'')+'</div></div>'+ic('chev','chev')+'</div>'});
+ return h+'</div><div class="foot2">Last 14 days. Tap a driver to see each stop with its time.</div><div style="height:96px"></div>'+tabs('settings')}
+function prevDrvView(){var x=PREV&&PREV[PDAY],d=x&&x.drivers[PDRV];if(!d){VIEW='prev';return prevView()}
+ var p=pstat(d.stops),h=pnb(title(d.name),'prev',WD.EN[new Date(x.day+'T12:00:00').getDay()]);
+ h+='<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+esc(shortDay(x.day))+' · '+p.done+' of '+d.stops.length+' checked off</div></div><div class="grp">';
+ d.stops.forEach(function(s,i){var ok=s[1]==='P',no=s[1]==='N';
+  h+='<div class="srow"><span class="num '+(ok?'d':no?'y':'r')+'">'+(ok?'✓':no?'–':i+1)+'</span><div class="so"><b>'+esc(title(s[0]))+'</b><small>'+(ok?'Picked up':no?'Nothing to pick up':'Not checked off')+'</small></div>'+
+   (s[1]?'<span class="st2 '+(ok?'g':'o')+'">'+t12(isoT(s[2]))+'</span>':'')+'</div>'});
+ return h+'</div><div style="height:96px"></div>'+tabs('settings')}
 function signOut(){SID='';PEOPLE=null;try{localStorage.removeItem('nwcl-ph-'+TOKEN)}catch(e){}S=null;VIEW='login';render()}
 
 /* ---------- 3.214: people.  Each person opens their own one-time invite and picks their own PIN on their iPhone.
@@ -431,6 +466,7 @@ function ago(iso){if(!iso)return'';var m=Math.round((new Date(S.now)-new Date(is
 function personSub(p){var a=[ROLE(p.role)];if(!p.on)a.push('<span class="red">Off</span>');else if(!p.pin&&p.invited)a.push('<span class="due">invited, not opened yet</span>');else if(!p.pin)a.push('<span class="due">no invite sent</span>');else if(p.seen)a.push(ago(p.seen)==='on now'?'<span class="grn">on now</span>':'last on '+ago(p.seen));return a.join(' · ')}
 function settingsView(){var h=nbar('')+'<div class="hd"><h1>Settings</h1><div class="sub">Signed in as '+esc(title(S.me.name))+' · Admin</div></div>';
  if(!PEOPLE){peopleLoad();return h+'<div class="empty">Loading…</div>'+tabs('settings')}
+ h+='<div class="sec">Pickup results</div><div class="grp"><div class="drow" onclick="go(\'prev\')"><span class="av" style="background:#34C759">'+ic('truck')+'</span><div class="mid"><div class="t1"><span>Previous days</span></div><div class="t2">How each driver did, last 14 days</div></div>'+ic('chev','chev')+'</div></div>';
  h+='<div class="sec">People who can use Dispatch</div><div class="grp">';
  PEOPLE.forEach(function(p){h+='<div class="drow" onclick="go(\'person\',\''+p.id+'\')"><span class="av" style="background:'+(p.on?(p.role==='admin'?'#5856D6':'#0A84FF'):'#AEAEB2')+'">'+esc(title(p.name).charAt(0))+'</span><div class="mid"><div class="t1"><span>'+esc(title(p.name))+(p.id===ME?' <span class="small">(you)</span>':'')+'</span></div><div class="t2">'+personSub(p)+'</div></div>'+ic('chev','chev')+'</div>'});
  h+='</div><div style="margin:0 16px"><button class="go" onclick="go(\'addperson\')">'+ic('plus')+' Add person</button></div>';
