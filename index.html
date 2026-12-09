@@ -221,7 +221,7 @@ function supplyLeft(){var n=0;M.drivers.forEach(function(d){d.stops.forEach(func
 function tabs(on){return'<div class="tabs">'+[['today','truck','Today'],['map','map','Map'],['specimens','box','Specimens']].concat(isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
 function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
 function refreshBtn(){return'<span class="rf'+(M&&M.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>'}
-function notes(m){var h=googleNote()+lateNote(m);
+function notes(m){var h=googleNote()+lateNote(m)+autoNote(m);
  if(m.last&&m.last.result==='error')h+='<div class="err">Last portal check '+t12(m.last.time)+' could not run: '+esc(m.last.detail)+'</div>';
  if(m.day!==S.today)h+='<div class="info">These routes are for '+shortDay(m.day)+'. Today’s come after the first check (or tap ↻).</div>';
  if(m.pull&&!(S.gread&&S.gread.active))h+=officeOn()?'<div class="info">Reading the portal now… the office computer does it in about half a minute.</div>':offHours()?'<div class="info">Your ↻ waits for the office computer’s next check ('+t12(S.snap.hours.from)+').</div>':'<div class="err">The office computer is not answering, so the portal is not being read. Your ↻ waits until the computer is back on.</div>';return h}
@@ -444,6 +444,11 @@ function prevDrvView(){var x=PREV&&PREV[PDAY],d=x&&x.drivers[PDRV];if(!d){VIEW='
   h+='<div class="srow"><span class="num '+(ok?'d':no?'y':'r')+'">'+(ok?'✓':no?'–':i+1)+'</span><div class="so"><b>'+esc(title(s[0]))+'</b><small>'+(ok?'Picked up':no?'Nothing to pick up':'Not checked off')+'</small></div>'+
    (s[1]?'<span class="st2 '+(ok?'g':'o')+'">'+t12(isoT(s[2]))+'</span>':'')+'</div>'});
  return h+'</div><div style="height:96px"></div>'+tabs('settings')}
+/* 3.239: weekend & holiday auto-send (Lab Suite's Dispatch bot switch) */
+function autoNote(m){var a=m&&m.auto;if(!a||!a.on||!a.today||m.day!==S.today)return'';
+ if(a.via!=='iphone')return'<div class="info"><b>Auto-send is on.</b> The office computer sends the routes by Google Chat.</div>';
+ var r=S.autorun&&S.autorun.substr(0,10)===S.today?' Last run '+t12(isoT(S.autorun))+'.':' Your iPhone Shortcut has not run yet today.';
+ return'<div class="info"><b>Auto-send is on.</b> Your iPhone Shortcut sends the routes on WhatsApp from '+t12(a.first)+'.'+r+'</div>'}
 function signOut(){SID='';PEOPLE=null;try{localStorage.removeItem('nwcl-ph-'+TOKEN)}catch(e){}S=null;VIEW='login';render()}
 
 /* ---------- 3.214: people.  Each person opens their own one-time invite and picks their own PIN on their iPhone.
@@ -507,7 +512,7 @@ function personDo(what,id,ask){if(!confirm(ask))return;api('phonePersonDo',[TOKE
 function okSend(name){var d=drv(M,name),ps=d&&(S.sent||{})[d.name],me=S.me&&S.me.name;if(d&&d.sent&&d.sent.at&&(!ps||String(d.sent.at)>String(ps.at||'')))ps={at:d.sent.at,by:d.sent.by||'Lab Suite'};if(!ps||!ps.at||!ps.by||ps.by===me)return true;
  var m=Math.round((new Date(S.now)-new Date(ps.at))/60000);if(m>=30)return true;
  return confirm(title(ps.by)+' sent '+title(d.name)+'\u2019s route '+(m<1?'just now':m+' min ago')+'. Send again?')}
-function sentBy(d){return d&&d.sentBy?' by '+title(d.sentBy):''}
+function sentBy(d){return d&&d.sentBy?(/^Auto/.test(d.sentBy)?' automatically':' by '+title(d.sentBy)):''}
 function googleNote(){var g=S&&S.gread,w=S&&S.warn&&isAdmin()?'<div class="err">'+esc(S.warn)+'</div>':'';if(!g||!g.active)return w;
  if(g.error)return w+'<div class="err"><b>Office computer is off.</b> Google could not read the portal'+(g.at?' at '+t12(isoT(g.at)):'')+': '+esc(g.error)+'</div>';
  return w+'<div class="warn"><b>Office computer is off — Google is reading the portal.</b> Every 5 minutes while Dispatch is open'+(g.at?' · last read '+t12(isoT(g.at)):'')+(g.n?' · '+g.n+' office'+(g.n===1?'':'s')+' added as NEW':'')+'. New offices go at the end of the usual driver\u2019s route; tap Update to send them.</div>'}
