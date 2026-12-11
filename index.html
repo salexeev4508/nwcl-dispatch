@@ -221,7 +221,7 @@ function supplyLeft(){var n=0;M.drivers.forEach(function(d){d.stops.forEach(func
 function tabs(on){return'<div class="tabs">'+[['today','truck','Today'],['map','map','Map'],['specimens','box','Specimens']].concat(isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
 function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
 function refreshBtn(){return'<span class="rf'+(M&&M.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>'}
-function notes(m){var h=googleNote()+lateNote(m)+autoNote(m);
+function notes(m){var h=googleNote()+lateNote(m)+autoNote(m)+heldNote(m);
  if(m.last&&m.last.result==='error')h+='<div class="err">Last portal check '+t12(m.last.time)+' could not run: '+esc(m.last.detail)+'</div>';
  if(m.day!==S.today)h+='<div class="info">These routes are for '+shortDay(m.day)+'. Today’s come after the first check (or tap ↻).</div>';
  if(m.pull&&!(S.gread&&S.gread.active))h+=officeOn()?'<div class="info">Reading the portal now… the office computer does it in about half a minute.</div>':offHours()?'<div class="info">Your ↻ waits for the office computer’s next check ('+t12(S.snap.hours.from)+').</div>':'<div class="err">The office computer is not answering, so the portal is not being read. Your ↻ waits until the computer is back on.</div>';return h}
@@ -258,7 +258,7 @@ function routeView(){var d=M&&drv(M,CUR);if(!d)return nbar('',1)+'<div class="em
   var right=c?'<span class="st2 '+(ok?'g':'o')+'">'+(ok?'✓ ':'Nothing · ')+t12(isoT(c.at))+'</span>':'<span class="st2 n"></span>';
   h+='<div class="srow">'+num+'<div class="so"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b>'+(s.address?'<span class="adr">'+esc(s.address)+'</span>':'')+'<small>'+sub.join(' · ')+'</small></div>'+right+'</div>'});
  if(!n)h+='<div class="srow"><div class="so small">No stops today.</div></div>';
- h+='</div><div class="foot2">Green = picked up, orange = nothing to pick up.</div><div style="height:96px"></div>';
+ h+='</div>'+(n&&needsSend(d)?markSentBtn(d):'')+'<div class="foot2">Green = picked up, orange = nothing to pick up.</div><div style="height:96px"></div>';
  if(n)h+='<div class="foot">'+sendLink(d,ic('wa')+(needsSend(d)?(d.sentAt?' Send the update to ':' Send to ')+esc(title(d.name))+' on WhatsApp':' Send the route again on WhatsApp'),false)+'</div>';
  return h}
 
@@ -406,8 +406,22 @@ function sendPic(ev,name){ev.stopPropagation();if(!okSend(name)){ev.preventDefau
  var file;try{file=picFile(d)}catch(e){markSent(name);return true}
  ev.preventDefault();var href=ev.currentTarget&&ev.currentTarget.href;
  navigator.share({files:[file],text:picCaption(d)}).then(function(){markSent(name)},function(e){
-  if(e&&e.name==='AbortError')return;toast('Could not share the picture. Opening WhatsApp with the text.');markSent(name);if(href)location.href=href});
+  if(e&&e.name==='AbortError'){askSent(name);return}toast('Could not share the picture. Opening WhatsApp with the text.');markSent(name);if(href)location.href=href});
  return false}
+/* 3.251 (Steven: "Sent it, but not marked as sent"): iOS may say the share was cancelled after WhatsApp sent it */
+function closeSheet(){$('sheet').style.display='none';$('dim').style.display='none'}
+function askSent(name){var d=drv(M,name);if(!d)return;var who=esc(title(d.name));
+ $('sheet').innerHTML='<div class="grab"></div><h4>Did '+who+'’s route go out?</h4><span class="small">The share sheet closed without saying. If you pressed Send in WhatsApp, mark it sent.</span>'+
+  '<div class="choice ysent" onclick="closeSheet();markSent(\''+jsq(d.name)+'\')" style="justify-content:center;background:#34C759;color:#fff;font-weight:700">Yes, it was sent</div>'+
+  '<div class="choice nsent" onclick="closeSheet()" style="justify-content:center;color:var(--tint);font-weight:600">No, not sent</div>';
+ $('sheet').style.display='block';$('dim').style.display='block'}
+function jsq(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+function markSentBtn(d){return'<div class="choice msent" onclick="askMark(\''+jsq(d.name)+'\')" style="justify-content:center;color:var(--tint);font-weight:600;margin:10px 16px 0">Mark as sent (sent another way)</div>'}
+function askMark(name){var d=drv(M,name);if(!d)return;
+ $('sheet').innerHTML='<div class="grab"></div><h4>Mark '+esc(title(d.name))+'’s route as sent?</h4><span class="small">Only if the driver already has it (a text, a call, or WhatsApp by hand). Nothing is sent to the driver.</span>'+
+  '<div class="choice ysent" onclick="closeSheet();markSent(\''+jsq(d.name)+'\')" style="justify-content:center;background:#34C759;color:#fff;font-weight:700">Yes, mark as sent</div>'+
+  '<div class="choice nsent" onclick="closeSheet()" style="justify-content:center;color:var(--tint);font-weight:600">Cancel</div>';
+ $('sheet').style.display='block';$('dim').style.display='block'}
 function picCaption(d){var lang=d.lang||'EN',again=!!d.sentAt,n=picStops(d).length,u=(S.snap&&S.snap.url)||S.url,link=u&&d.token?u+'?t='+d.token:'';
  var t=greeting(d,n,again,lang,again?d.newStops.length:0);
  if(link)t+='\n'+(lang==='RU'?'Карта (до лаборатории) и отметки: ':lang==='ES'?'Mapa (termina en el laboratorio) y marcar paradas: ':'Map (ends at the lab) and check-off: ')+link;return t}
@@ -449,6 +463,11 @@ function autoNote(m){var a=m&&m.auto;if(!a||!a.on||!a.today||m.day!==S.today)ret
  if(a.via!=='iphone')return'<div class="info"><b>Auto-send is on.</b> The office computer sends the routes by Google Chat.</div>';
  var r=S.autorun&&S.autorun.substr(0,10)===S.today?' Last run '+t12(isoT(S.autorun))+'.':' Your iPhone Shortcut has not run yet today.';
  return'<div class="info"><b>Auto-send is on.</b> Your iPhone Shortcut sends the routes on WhatsApp from '+t12(a.first)+'.'+r+'</div>'}
+/* 3.244: orders the bot held back (everyone else has their route) */
+function heldNote(m){if(!m||m.day!==S.today)return'';var hs=(m.issues||[]).filter(function(i){return i.type!=='Office hours'&&i.type!=='Pickup OFF'});if(!hs.length||!(m.drivers||[]).length)return'';
+ var why={'Unmatched client':'office not in the client list','Driver required':'no driver','No address':'no pickup address','Ambiguous':'matches more than one office'};
+ var names=hs.slice(0,3).map(function(i){return'<b>'+esc(title(i.office))+'</b>'+(why[i.type]?' ('+why[i.type]+')':'')}).join(', ')+(hs.length>3?' and '+(hs.length-3)+' more':'');
+ return'<div class="warn"><b>'+hs.length+' order'+(hs.length===1?'':'s')+' waiting for you:</b> '+names+(hs.length===1?' is':' are')+' not on any route. Fix it in Lab Suite › Dispatch › Needs attention. Everyone else has their route.</div>'}
 function signOut(){SID='';PEOPLE=null;try{localStorage.removeItem('nwcl-ph-'+TOKEN)}catch(e){}S=null;VIEW='login';render()}
 
 /* ---------- 3.214: people.  Each person opens their own one-time invite and picks their own PIN on their iPhone.
