@@ -251,6 +251,9 @@ function routeView(){var d=M&&drv(M,CUR);if(!d)return nbar('',1)+'<div class="em
  var n=d.stops.length,next=nextStop(d);
  var h=nbar('',1)+'<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+live()+' · '+d.done+' of '+n+' done · '+spec(d.stops.reduce(function(a,s){return a+(+s.orders||0)},0))+'</div></div>';
  if(d.sentAt)h+='<div class="who">Sent '+t12(d.sentAt)+sentBy(d)+(d.sentVia?' on '+esc(d.sentVia):'')+'</div>';
+ var cf=S.conf&&S.conf[d.name];if(cf&&cf.at)h+='<div class="who confd">“No changes” sent '+t12(isoT(cf.at))+' automatically</div>';/* 3.280 */
+ if(d.chat)h+='<div class="who chatto">Routes go to the WhatsApp chat <b>'+esc(d.chat)+'</b>'+(/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(d.chat_link||'')?' · <a class="sup" target="_blank" href="'+esc(d.chat_link)+'">Open chat</a>':'')+'</div>';
+ if(d.space)h+='<div class="who chatto">Routes go to the Google Chat space <b>'+esc(d.space)+'</b>: the office computer posts them</div>';/* 3.284 */
  h+=googleNote();
  h+='<div class="sec">Stops</div><div class="grp">';
  d.stops.forEach(function(s,i){var c=s.check,ok=c&&c.status==='Picked up',n=+s.orders||0,sub=[n?'<span class="chip">'+spec(n)+'</span>':'<span class="chip z">no orders</span>'];
@@ -260,7 +263,7 @@ function routeView(){var d=M&&drv(M,CUR);if(!d)return nbar('',1)+'<div class="em
   h+='<div class="srow">'+num+'<div class="so"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b>'+(s.address?'<span class="adr">'+esc(s.address)+'</span>':'')+'<small>'+sub.join(' · ')+'</small></div>'+right+'</div>'});
  if(!n)h+='<div class="srow"><div class="so small">No stops today.</div></div>';
  h+='</div>'+(n&&needsSend(d)?markSentBtn(d):'')+'<div class="foot2">Green = picked up, orange = nothing to pick up.</div><div style="height:96px"></div>';
- if(n)h+='<div class="foot">'+sendLink(d,ic('wa')+(needsSend(d)?(d.sentAt?' Send the update to ':' Send to ')+esc(title(d.name))+' on WhatsApp':' Send the route again on WhatsApp'),false)+'</div>';
+ if(n)h+='<div class="foot">'+sendLink(d,ic('wa')+(needsSend(d)?(d.sentAt?' Send the update to ':' Send to ')+(d.chat?esc(d.chat):esc(title(d.name))+' on WhatsApp'):' Send the route again on WhatsApp'),false)+'</div>';
  return h}
 
 
@@ -331,7 +334,8 @@ function drawMap(){if(!M)return;loadLeaflet(function(){
  LMAP.invalidateSize()})}
 
 /* ---------- the WhatsApp message: one tap opens WhatsApp with the route and the check-off link typed */
-function sendLink(d,inner,pill){var text=message(d),digits=String(d.phone||'').replace(/\D/g,'');
+function chatHead(d){return d.chat?'\u279C '+d.chat+'\n':''}/* 3.280: the first line names the driver's own WhatsApp chat */
+function sendLink(d,inner,pill){var text=message(d),digits=d.chat?'':String(d.phone||'').replace(/\D/g,'');
  var url=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent(text):'https://wa.me/?text='+encodeURIComponent(text);
  return'<a class="'+(pill?'sendp':'btn g'+(needsSend(d)?'':' w2'))+'" target="_blank" href="'+esc(url)+'" onclick="return sendPic(event,\''+jsq(d.name)+'\')">'+inner+'</a>'}
 function mapLinks_unused(d,remaining){var pts=[];if(d.start)pts.push(d.start);d.stops.forEach(function(s){if(remaining&&s.check)return;if(s.address)pts.push(s.address)});if(M.lab)pts.push(M.lab);
@@ -343,7 +347,7 @@ function greeting(d,n,again,lang,news){var who=title(d.name),day=dayText(M.day,l
 function message(d){var lang=d.lang||'EN',again=!!d.sentAt,rem=d.done>0,list=[];
  d.stops.forEach(function(s,i){if(rem&&s.check)return;var l=(i+1)+'. '+(s.isNew&&again?'NEW ':'')+title(s.name)+(s.address?' – '+s.address:'')+(s.due?' (by '+s.due+')':'');(s.supply||[]).forEach(function(q){l+=' 📦 '+q});list.push(l)});
  var u=(S.snap&&S.snap.url)||S.url,link=u&&d.token?u+'?t='+d.token:'';  // 3.226: one link, the driver page has the map
- var t=greeting(d,rem?list.length:d.stops.length,again,lang,again?d.newStops.length:0)+'\n\n'+list.join('\n')+'\nThen NWCL lab.';
+ var t=chatHead(d)+greeting(d,rem?list.length:d.stops.length,again,lang,again?d.newStops.length:0)+'\n\n'+list.join('\n')+'\nThen NWCL lab.';
  if(link)t+='\n'+(lang==='RU'?'Карта (до лаборатории) и отметки: ':lang==='ES'?'Mapa (termina en el laboratorio) y marcar paradas: ':'Map (ends at the lab) and check-off: ')+link;return t}
 /* ---------- 3.227: the route goes to the driver as a PICTURE (the route card from Send Route on the office PC),
    drawn here on the iPhone from the day's snapshot.  Send opens the iPhone share menu with the picture and one short
@@ -424,14 +428,14 @@ function askMark(name){var d=drv(M,name);if(!d)return;
   '<div class="choice nsent" onclick="closeSheet()" style="justify-content:center;color:var(--tint);font-weight:600">Cancel</div>';
  $('sheet').style.display='block';$('dim').style.display='block'}
 function picCaption(d){var lang=d.lang||'EN',again=!!d.sentAt,n=picStops(d).length,u=(S.snap&&S.snap.url)||S.url,link=u&&d.token?u+'?t='+d.token:'';
- var t=greeting(d,n,again,lang,again?d.newStops.length:0);
+ var t=chatHead(d)+greeting(d,n,again,lang,again?d.newStops.length:0);
  if(link)t+='\n'+(lang==='RU'?'Карта (до лаборатории) и отметки: ':lang==='ES'?'Mapa (termina en el laboratorio) y marcar paradas: ':'Map (ends at the lab) and check-off: ')+link;return t}
 function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||'',p:s.pt||undefined}});
  setTimeout(function(){act({type:'sent',driver:d.name,keys:d.stops.map(function(s){return s.key}),token:d.token,stops:stops,lang:d.lang||'EN'},'Sent to '+title(d.name)+' — they tap the link to check off stops.')},300)}
 /* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
    earlier days: Settings › Previous days (last 14 days; the office computer sends what it keeps in Pickup history). */
 /* 3.259 (Steven): which version is running, and the day before closes at 3 AM */
-var PAGE_VER='3.276';
+var PAGE_VER='3.284';
 function verOk(v){return v&&String(v).indexOf('{{')<0}
 function verLine(){return'<div class="verline">iPhone Dispatch '+(verOk(PAGE_VER)?esc(PAGE_VER):'')+'</div>'}
 function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',sn=(S&&S.snap)||{},l=sn.ver||'',ep=sn.page_ver||'',es=sn.script_ver||'';
@@ -482,7 +486,7 @@ function prevDrvView(){var x=PREV&&PREV[PDAY],d=x&&x.drivers[PDRV];if(!d){VIEW='
 function autoNote(m){var a=m&&m.auto;if(!a||!a.on||!a.today||m.day!==S.today)return'';
  if(a.via!=='iphone')return'<div class="info"><b>Auto-send is on.</b> The office computer sends the routes by Google Chat.</div>';
  var r=S.autorun&&S.autorun.substr(0,10)===S.today?' Last run '+t12(isoT(S.autorun))+'.':' Your iPhone Shortcut has not run yet today.';
- return'<div class="info"><b>Auto-send is on.</b> Your iPhone Shortcut sends the routes on WhatsApp from '+t12(a.first)+'.'+r+'</div>'}
+ return'<div class="info"><b>Auto-send is on.</b> Your iPhone Shortcut sends the routes on WhatsApp from '+t12(a.first)+(a.confirm?', and one “No changes” message at '+t12(a.confirm):'')+'.'+r+'</div>'}
 /* 3.244: orders the bot held back (everyone else has their route) */
 function heldNote(m){if(!m||m.day!==S.today)return'';var hs=(m.issues||[]).filter(function(i){return i.type!=='Office hours'&&i.type!=='Pickup OFF'});if(!hs.length||!(m.drivers||[]).length)return'';
  var why={'Unmatched client':'office not in the client list','Driver required':'no driver','No address':'no pickup address','Ambiguous':'matches more than one office'};
