@@ -431,14 +431,21 @@ function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(
 /* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
    earlier days: Settings › Previous days (last 14 days; the office computer sends what it keeps in Pickup history). */
 /* 3.259 (Steven): which version is running, and the day before closes at 3 AM */
-var PAGE_VER='3.273';
+var PAGE_VER='3.276';
 function verOk(v){return v&&String(v).indexOf('{{')<0}
 function verLine(){return'<div class="verline">iPhone Dispatch '+(verOk(PAGE_VER)?esc(PAGE_VER):'')+'</div>'}
-function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',l=(S&&S.snap&&S.snap.ver)||'';
+function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',sn=(S&&S.snap)||{},l=sn.ver||'',ep=sn.page_ver||'',es=sn.script_ver||'';
  var h='<div class="sec">Versions</div><div class="grp">'+[['iPhone page',p],['Google script',g||'older than 3.259'],['Office computer (Lab Suite)',l||'not known yet']].map(function(r){return'<div class="drow vrow"><div class="mid"><div class="t1"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div></div></div>'}).join('')+'</div>';
- var w='';if(p&&g!==p)w='<b>Google script is '+(g||'older')+', the iPhone page is '+esc(p)+'.</b> In Lab Suite press Copy Script, paste it in Apps Script, and deploy a new version.';
- else if(p&&l&&l!==p)w='<b>Lab Suite on the office computer is '+esc(l)+', the iPhone page is '+esc(p)+'.</b> Install the same Lab Suite version on the office computer, or upload its iPhone page files.';
- return h+(w?'<div class="warn">'+w+'</div>':'')}
+ /* 3.276 (Steven): the page and the script keep the version they last changed in; Lab Suite says which ones it has (ep, es).
+    The note shows only when one of them really needs an upload, not after every Lab Suite update. */
+ var vn=function(v){return String(v||'0').split('.').map(Number)},vlt=function(a,b){a=vn(a);b=vn(b);for(var i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)<(b[i]||0)}return false},w=[];
+ if(ep||es){
+  if(p&&ep&&vlt(p,ep))w.push('<b>A new iPhone page is waiting ('+esc(ep)+'; this one is '+esc(p)+').</b> On the office computer: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › iPhone Page Files. Upload index.html to GitHub (nwcl-dispatch › Add file › Upload files › Commit changes), then open this page again.');
+  if(es&&(!g||vlt(g,es)))w.push('<b>A new Google script is waiting ('+esc(es)+'; Google has '+(g?esc(g):'an older one')+').</b> In Lab Suite press Copy Script, paste it in Apps Script, and deploy a new version.');
+  if(l&&((p&&ep&&vlt(ep,p))||(g&&es&&vlt(es,g))))w.push('<b>Lab Suite on the office computer ('+esc(l)+') is older than this iPhone page or script.</b> Install the newest Lab Suite on the office computer.');
+ }else if(l&&p&&g&&(vlt(l,p)||vlt(l,g)))w.push('<b>Lab Suite on the office computer is '+esc(l)+'.</b> Install the newest Lab Suite on the office computer.');
+ w=w.join('<br><br>');
+ return h+(w?'<div class="warn">'+w+'</div>':'<div class="foot2">The iPhone page and the Google script show the Lab Suite version they last changed in. Lab Suite updates that don\'t change them need no upload.</div>')}
 function closedNote(m){var C=S&&S.closed;if(!C||!(C.left||[]).length||S.snap&&S.snap.day===C.day)return'';
  var n=C.left.reduce(function(a,x){return a+x.n},0),who=C.left.map(function(x){return esc(title(x.name))+' '+x.n}).join(', ');
  return'<div class="warn"><b>'+WD.EN[new Date(C.day+'T12:00:00').getDay()]+' is closed (3 AM).</b> '+n+' stop'+(n===1?' was':'s were')+' never checked off ('+who+').'+(isAdmin()?' See Settings › Previous days.':'')+'</div>'}
