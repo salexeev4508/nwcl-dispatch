@@ -128,7 +128,7 @@ var IC={truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="curre
  sort:'<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'};
 function ic(n,c){return'<i class="ic'+(c?' '+c:'')+'"><svg viewBox="0 0 24 24">'+IC[n]+'</svg></i>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function title(s){return String(s||'').toLowerCase().replace(/(^|[\s\-\/(])([a-zа-я])/g,function(m,a,b){return a+b.toUpperCase()})}
+function title(s){s=String(s||'').replace(/ +/g,' ').trim();if(!s)return s;var q=String.fromCharCode(39),U=' MD DO PA NP ARNP APRN DPM DC DDS DMD OD RN PT LLC PLLC LLP PC II III IV USA US FL NY ER OP OB GYN OBGYN ENT HIV ICU NWCL QLS MRI CT VA ACO LTC ALF ASC UCC CVS PCP EKG DBA NW NE SW SE RX ',M={PHD:'PhD',INC:'Inc',CORP:'Corp',CO:'Co',LTD:'Ltd',DR:'Dr',MR:'Mr',MRS:'Mrs',MS:'Ms',ST:'St',JR:'Jr',SR:'Sr',FT:'Ft',MT:'Mt',DRS:'Drs'},S=' of and the de del la las los da dos das for at in on an to by van von du ',p=s.split(/([A-Za-z0-9À-ɏа-яА-ЯёЁ]+)/),o=[],f=1;for(var i=0;i<p.length;i++){var w=p[i];if(!(i%2)){o.push(w);continue}var pr=p[i-1],nx=p[i+1]||'',u=w.toUpperCase(),l=w.toLowerCase(),r;if(pr.slice(-1)===q&&w.length>1&&o.length>1&&o[o.length-2].toUpperCase()==='O'){o.push(u.charAt(0)+l.slice(1));f=0;continue}if(pr.slice(-1)===q&&w.length<=2&&!f){o.push(l);continue}if(l==='y'&&!f&&nx.charAt(0)===' '){o.push('y');continue}if(w.length===1&&u!==l){o.push(u);f=0;continue}if(w!==u&&w!==l&&w.slice(1)!==w.slice(1).toLowerCase())r=w;else if(M.hasOwnProperty(u))r=M[u];else if(U.indexOf(' '+u+' ')>=0)r=u;else if(!f&&S.indexOf(' '+l+' ')>=0)r=l;else if(/^[0-9]+(ST|ND|RD|TH)$/.test(u))r=l;else if(/[0-9]/.test(w))r=u;else if(w.length>=2&&/^[A-Z]+$/.test(u)&&!/[AEIOUY]/.test(u))r=u;else{r=u.charAt(0)+l.slice(1);if(/^Mc[a-z]/.test(r)&&r.length>3)r='Mc'+r.charAt(2).toUpperCase()+r.slice(3)}o.push(r);f=0}return o.join('')}
 function t12(hm,ap){if(!hm)return'';var h=+hm.substr(0,2),m=hm.substr(3,2);return((h%12)||12)+':'+m+(ap===false?'':(h<12?' AM':' PM'))}
 function isoT(iso){return iso?iso.substr(11,5):''}
 function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -435,7 +435,7 @@ function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(
 /* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
    earlier days: Settings › Previous days (last 14 days; the office computer sends what it keeps in Pickup history). */
 /* 3.259 (Steven): which version is running, and the day before closes at 3 AM */
-var PAGE_VER='3.284';
+var PAGE_VER='3.312';
 function verOk(v){return v&&String(v).indexOf('{{')<0}
 function verLine(){return'<div class="verline">iPhone Dispatch '+(verOk(PAGE_VER)?esc(PAGE_VER):'')+'</div>'}
 function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',sn=(S&&S.snap)||{},l=sn.ver||'',ep=sn.page_ver||'',es=sn.script_ver||'';
