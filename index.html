@@ -147,13 +147,21 @@ function api(fn,args,ok,fail){BUSY++;
   .then(function(r){return r.json()}).then(function(x){if(x&&(x.error==='unknown action'||x.error==='wrong key'))x={ok:false,error:'The Google script is old. In Lab Suite: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › Copy Script, paste it in Apps Script, then Deploy › Manage deployments › ✎ › New version › Deploy.'};got(x)},bad);return}
  var r=google.script.run.withSuccessHandler(got).withFailureHandler(bad);r[fn].apply(r,args)}
 function load(quiet){if(!SID){VIEW='login';render();return}
- api('phoneState',[TOKEN,SID],function(x){if(!x||!x.ok)return;S=x;waitShow();build();setTimeout(flush,50);if(VIEW==='login')VIEW='today';if(!quiet||!SH.open)render()},function(){if(!quiet)toast('No signal — showing what was loaded before.')})}
+ api('phoneState',[TOKEN,SID,phoneZone()],function(x){if(!x||!x.ok)return;S=x;labClock();waitShow();build();setTimeout(flush,50);if(VIEW==='login')VIEW='today';if(!quiet||!SH.open)render()},function(){if(!quiet)toast('No signal — showing what was loaded before.')})}
 function act(op,msg){if(!S)return;op.day=(S.snap&&S.snap.day)||S.today;op.id=Date.now()+'-'+Math.floor(Math.random()*1e6);op.at=isoNow();
  S.ops=(S.ops||[]).concat([op]);if(op.type==='sent'){S.sent=S.sent||{};S.sent[op.driver]={at:S.now,ids:op.keys,by:(S.me&&S.me.name)||''}}build();render();if(msg)toast(msg);
  api('phoneAct',[TOKEN,SID,op],function(x){if(x&&x.ok){S.ops=x.ops;build();if(!SH.open)render();if(x.google)load(true)}else toast((x&&x.error)||'Not saved.')},
   function(){if(op.type==='sent'){waitAdd(op);toast('No signal — Sent is kept on this iPhone and saved when the signal is back.');return}toast('No signal — the change was not saved. Try again.');S.ops=S.ops.filter(function(o){return o.id!==op.id});build();render()})}
 /* 3.215: a Send tapped with no signal is kept on the iPhone (with its time) and saved once the signal is back */
-function isoNow(){var d=new Date(),z=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())}
+/* 3.316 (Steven, traveling): every time on this page is the lab's time (Google sends it), never this iPhone's own zone */
+var LABOFF=0;
+function labClock(){var n=String((S&&S.now)||''),d=new Date(+n.substr(0,4),+n.substr(5,2)-1,+n.substr(8,2),+n.substr(11,2),+n.substr(14,2),+(n.substr(17,2)||0));if(n&&!isNaN(d.getTime()))LABOFF=d.getTime()-Date.now()}
+function phoneZone(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return z+'|'+(-new Date().getTimezoneOffset())}
+function labPlace(){var z=String((S&&S.tz)||'America/New_York');return z==='America/New_York'?'Florida':z.split('/').pop().replace(/_/g,' ')}
+function labGap(){return Math.round(-LABOFF/900000)*15}
+function labNote(){var m=labGap();if(Math.abs(m)<15)return'';var h=Math.abs(m)/60;
+ return'<div class="info"><b>Lab time '+t12(isoT(isoNow()))+' ('+esc(labPlace())+').</b> Your iPhone is '+h+' h '+(m>0?'ahead of':'behind')+' the lab. Every time and day here is lab time.</div>'}
+function isoNow(){var d=new Date(Date.now()+LABOFF),z=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())}
 function waits(){try{return JSON.parse(localStorage.getItem('nwcl-ph-wait-'+TOKEN)||'[]')}catch(e){return[]}}
 function waitSave(a){try{localStorage.setItem('nwcl-ph-wait-'+TOKEN,JSON.stringify(a.slice(-30)))}catch(e){}}
 function waitAdd(op){var a=waits().filter(function(o){return!(o.driver===op.driver&&o.day===op.day)});a.push(op);waitSave(a)}
@@ -222,7 +230,7 @@ function supplyLeft(){var n=0;M.drivers.forEach(function(d){d.stops.forEach(func
 function tabs(on){return verLine()+'<div class="tabs">'+[['today','truck','Today'],['map','map','Map'],['specimens','box','Specimens']].concat(isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
 function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
 function refreshBtn(){return'<span class="rf'+(M&&M.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>'}
-function notes(m){var h=googleNote()+lateNote(m)+closedNote(m)+autoNote(m)+heldNote(m);
+function notes(m){var h=labNote()+googleNote()+lateNote(m)+closedNote(m)+autoNote(m)+heldNote(m);
  if(m.last&&m.last.result==='error')h+='<div class="err">Last portal check '+t12(m.last.time)+' could not run: '+esc(m.last.detail)+'</div>';
  if(m.day!==S.today)h+='<div class="info">These routes are for '+shortDay(m.day)+'. Today’s come after the first check (or tap ↻).</div>';
  if(m.pull&&!(S.gread&&S.gread.active))h+=officeOn()?'<div class="info">Reading the portal now… the office computer does it in about half a minute.</div>':offHours()?'<div class="info">Your ↻ waits for the office computer’s next check ('+t12(S.snap.hours.from)+').</div>':'<div class="err">The office computer is not answering, so the portal is not being read. Your ↻ waits until the computer is back on.</div>';return h}
@@ -435,7 +443,7 @@ function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(
 /* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
    earlier days: Settings › Previous days (last 14 days; the office computer sends what it keeps in Pickup history). */
 /* 3.259 (Steven): which version is running, and the day before closes at 3 AM */
-var PAGE_VER='3.312';
+var PAGE_VER='3.316';
 function verOk(v){return v&&String(v).indexOf('{{')<0}
 function verLine(){return'<div class="verline">iPhone Dispatch '+(verOk(PAGE_VER)?esc(PAGE_VER):'')+'</div>'}
 function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',sn=(S&&S.snap)||{},l=sn.ver||'',ep=sn.page_ver||'',es=sn.script_ver||'';
