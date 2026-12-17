@@ -147,10 +147,10 @@ function api(fn,args,ok,fail){BUSY++;
   .then(function(r){return r.json()}).then(function(x){if(x&&(x.error==='unknown action'||x.error==='wrong key'))x={ok:false,error:'The Google script is old. In Lab Suite: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › Copy Script, paste it in Apps Script, then Deploy › Manage deployments › ✎ › New version › Deploy.'};got(x)},bad);return}
  var r=google.script.run.withSuccessHandler(got).withFailureHandler(bad);r[fn].apply(r,args)}
 function load(quiet){if(!SID){VIEW='login';render();return}
- api('phoneState',[TOKEN,SID,phoneZone()],function(x){if(!x||!x.ok)return;S=x;labClock();waitShow();build();setTimeout(flush,50);if(VIEW==='login')VIEW='today';if(!quiet||!SH.open)render()},function(){if(!quiet)toast('No signal — showing what was loaded before.')})}
+ api('phoneState',[TOKEN,SID,phoneZone()],function(x){if(!x||!x.ok)return;S=x;labClock();waitShow();build();setTimeout(flush,50);if(VIEW==='login')VIEW='today';if(!quiet||!calm())render()},function(){if(!quiet)toast('No signal — showing what was loaded before.')})}
 function act(op,msg){if(!S)return;op.day=(S.snap&&S.snap.day)||S.today;op.id=Date.now()+'-'+Math.floor(Math.random()*1e6);op.at=isoNow();
  S.ops=(S.ops||[]).concat([op]);if(op.type==='sent'){S.sent=S.sent||{};S.sent[op.driver]={at:S.now,ids:op.keys,by:(S.me&&S.me.name)||''}}build();render();if(msg)toast(msg);
- api('phoneAct',[TOKEN,SID,op],function(x){if(x&&x.ok){S.ops=x.ops;build();if(!SH.open)render();if(x.google)load(true)}else toast((x&&x.error)||'Not saved.')},
+ api('phoneAct',[TOKEN,SID,op],function(x){if(x&&x.ok){S.ops=x.ops;build();if(!calm())render();if(x.google)load(true)}else toast((x&&x.error)||'Not saved.')},
   function(){if(op.type==='sent'){waitAdd(op);toast('No signal — Sent is kept on this iPhone and saved when the signal is back.');return}toast('No signal — the change was not saved. Try again.');S.ops=S.ops.filter(function(o){return o.id!==op.id});build();render()})}
 /* 3.215: a Send tapped with no signal is kept on the iPhone (with its time) and saved once the signal is back */
 /* 3.316 (Steven, traveling): every time on this page is the lab's time (Google sends it), never this iPhone's own zone */
@@ -166,7 +166,18 @@ function waits(){try{return JSON.parse(localStorage.getItem('nwcl-ph-wait-'+TOKE
 function waitSave(a){try{localStorage.setItem('nwcl-ph-wait-'+TOKEN,JSON.stringify(a.slice(-30)))}catch(e){}}
 function waitAdd(op){var a=waits().filter(function(o){return!(o.driver===op.driver&&o.day===op.day)});a.push(op);waitSave(a)}
 function waitShow(){if(!S)return;waits().forEach(function(o){var day=(S.snap&&S.snap.day)||S.today;if(o.day!==day)return;S.sent=S.sent||{};if(!S.sent[o.driver]||String(S.sent[o.driver].at||'')<o.at)S.sent[o.driver]={at:o.at,ids:o.keys,by:(S.me&&S.me.name)||''}})}
-var FLUSHING=false;function flush(){var a=waits();if(!a.length||!SID||FLUSHING)return;var op=a[0];FLUSHING=true;api('phoneAct',[TOKEN,SID,op],function(x){FLUSHING=false;if(x&&x.login)return;waitSave(waits().filter(function(o){return o.id!==op.id}));if(x&&x.ok){S.ops=x.ops;build();if(!SH.open)render()}flush()},function(){FLUSHING=false})}
+var FLUSHING=false;function flush(){var a=waits();if(!a.length||!SID||FLUSHING)return;var op=a[0];FLUSHING=true;api('phoneAct',[TOKEN,SID,op],function(x){FLUSHING=false;if(x&&x.login)return;waitSave(waits().filter(function(o){return o.id!==op.id}));if(x&&x.ok){S.ops=x.ops;build();if(!calm())render()}flush()},function(){FLUSHING=false})}
+/* 3.317 (Steven 12/17 "Unable to enter information. Doesn't save" on Add person): the page reloads itself every 15 s
+   and redrew Add person / a person's page, wiping what was typed and closing the keyboard. A refresh in the background no
+   longer redraws a page with a form on it, and any redraw keeps what was typed, the role picked, the On/Off and the cursor. */
+function calm(){return SH.open||VIEW==='addperson'||VIEW==='person'}
+var DRAWN='';
+function formKeep(){if(!/^(addperson|person)$/.test(VIEW)||DRAWN!==VIEW+'|'+CUR)return null;var k={v:{},role:ROLEPICK},a=document.activeElement;
+ ['pname','pphone'].forEach(function(i){var e=$(i);if(e)k.v[i]=e.value});var o=$('pon');if(o)k.on=o.classList.contains('on');var r=$('perr');if(r)k.err=r.textContent;
+ if(a&&a.id&&k.v.hasOwnProperty(a.id)){k.f=a.id;try{k.s=a.selectionStart;k.e=a.selectionEnd}catch(e){}}return k}
+function formBack(k){if(!k)return;Object.keys(k.v).forEach(function(i){var e=$(i);if(e)e.value=k.v[i]});if($('r_disp'))pickRole(k.role);
+ var o=$('pon');if(o&&k.on!==undefined){o.classList.toggle('on',k.on);o.lastChild.textContent=k.on?'On':'Off'}if(k.err&&$('perr'))$('perr').textContent=k.err;
+ if(k.f&&$(k.f)){var e=$(k.f);try{e.focus({preventScroll:true});if(k.s!=null)e.setSelectionRange(k.s,k.e)}catch(x){}}}
 function every(){clearTimeout(TIMER);TIMER=setTimeout(function(){if(document.visibilityState!=='hidden'&&SID&&!BUSY)load(true);every()},15000)}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&SID)load(true)});
 
@@ -200,14 +211,14 @@ function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m
 
 /* ---------- screens (3.211, Steven picked D: a dashboard first, with Map and Activity tabs; still watch and send only) */
 function go(v,name){if(v==='prev'&&VIEW==='settings')PREV=null;if(v==='settings'&&VIEW!=='person'&&VIEW!=='addperson')PEOPLE=null;if(v!=='person')INVMSG=v==='settings'?null:INVMSG;VIEW=v;if(name!==undefined)CUR=name;render();window.scrollTo(0,0)}
-function render(){var h='';
+function render(){var h='',keep=formKeep();DRAWN='';
  if(!VALID){$('app').innerHTML='<div class="login"><h1>NWCL Dispatch</h1><p class="small">This link is not active. In Lab Suite: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › Copy iPhone Link.</p></div>';showMap(false);return}
  if(INVITE){$('app').innerHTML=inviteView();showMap(false);return}
  if(VIEW==='login'||!SID){$('app').innerHTML=loginView();showMap(false);return}
  if(!S){$('app').innerHTML='<div class="empty">Loading…</div>';showMap(false);return}
  if(/^(settings|person|addperson|prev|prevdrv)$/.test(VIEW)&&!isAdmin())VIEW='today';
  h=VIEW==='route'?routeView():VIEW==='map'?mapView():VIEW==='specimens'||VIEW==='activity'?specimensView():VIEW==='settings'?settingsView():VIEW==='person'?personView():VIEW==='addperson'?addView():VIEW==='prev'?prevView():VIEW==='prevdrv'?prevDrvView():todayView();
- $('app').innerHTML=h;showMap(VIEW==='map');if(VIEW==='map')drawMap()}
+ $('app').innerHTML=h;DRAWN=VIEW+'|'+CUR;formBack(keep);showMap(VIEW==='map');if(VIEW==='map')drawMap()}
 function loginView(){var nm='';try{nm=localStorage.getItem('nwcl-ph-name-'+TOKEN)||''}catch(e){}return'<div class="login"><h1>'+(nm?'Hi, '+esc(title(nm)):'Dispatch')+'</h1><div class="small">NWCL Dispatch · enter your PIN (asked once a day on this iPhone)</div>'+
  (PID||!ASKNAME?'':'<input class="inp" id="lname" placeholder="Your name" autocomplete="name" autocapitalize="words">')+'<input class="inp" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" onkeyup="if(event.key===\'Enter\')login()">'+
  '<button class="go" onclick="login()">Sign in</button><div class="small" id="lerr" style="color:#D70015;margin-top:12px"></div></div>'}
@@ -443,7 +454,7 @@ function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(
 /* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
    earlier days: Settings › Previous days (last 14 days; the office computer sends what it keeps in Pickup history). */
 /* 3.259 (Steven): which version is running, and the day before closes at 3 AM */
-var PAGE_VER='3.316';
+var PAGE_VER='3.317';
 function verOk(v){return v&&String(v).indexOf('{{')<0}
 function verLine(){return'<div class="verline">iPhone Dispatch '+(verOk(PAGE_VER)?esc(PAGE_VER):'')+'</div>'}
 function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',sn=(S&&S.snap)||{},l=sn.ver||'',ep=sn.page_ver||'',es=sn.script_ver||'';
