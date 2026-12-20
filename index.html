@@ -70,6 +70,7 @@ textarea.bub{width:calc(100% - 32px);border:0;font-family:inherit;min-height:260
 .drow .t1{display:flex;justify-content:space-between}.cnt{color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
 .pb{height:5px;border-radius:3px;background:#E5E5EA;margin:7px 0 5px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
 .drow+.drow:before{left:66px}.sendp{flex:none}.pill2{display:inline-block;background:#30D158;color:#fff;font-weight:600;font-size:15px;border-radius:15px;padding:6px 14px}
+.tag.cmb{background:#E0F6FB;color:#0E7490;font-size:11px;padding:1px 6px;border-radius:5px;vertical-align:2px}.srow.tapme{cursor:pointer}.srow.tapme:active{background:#E5E5EA}.hint2{font-size:13px;color:var(--mut);margin:-4px 20px 6px}.who.tchg{background:#E0F6FB;color:#0E7490;border-radius:10px;padding:8px 12px;margin:0 16px 10px;font-weight:600}.who.tchg a{cursor:pointer;font-weight:700}.pkl{max-height:46vh;overflow:auto}
 .srow{display:flex;gap:12px;align-items:center;padding:11px 14px;position:relative}.srow+.srow:before{content:"";position:absolute;left:52px;right:0;top:0;border-top:.5px solid #D8D8DC}
 .srow .so{cursor:default}.num.nx{box-shadow:0 0 0 3px rgba(10,132,255,.25)}
 .st2{font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.st2.g{color:#248A3D}.st2.o{color:#C93400}.st2.n{color:var(--mut);font-weight:400}
@@ -189,7 +190,7 @@ function estimate(d){var t=d.leave?(+d.leave.substr(0,2))*60+(+d.leave.substr(3,
  if(here&&d.lab_pt){var m2=miles(here,d.lab_pt)*1.25;tot+=m2;t+=Math.max(1,Math.round(m2/25*60))}
  d.miles=Math.round(tot*10)/10;d.back=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(Math.round(t%60)).padStart(2,'0');d.est=true}
 function drv(m,name){return m.drivers.filter(function(d){return d.name===name})[0]}
-function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m.cancelled||[];m.extra=m.extra||[];m.waiting=[];
+function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m.cancelled||[];m.combined=m.combined||[];m.extra=m.extra||[];m.waiting=[];
  m.drivers.forEach(function(d,i){d.color=d.color||PALETTE[i%PALETTE.length];d.stops.forEach(function(s){s.driver=d.name})});
  (S.ops||[]).forEach(function(op){var d,s,i;
   if(op.type==='pull')m.pull=op.at||S.now;
@@ -197,8 +198,14 @@ function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m
   else if(op.type==='shortest'&&(d=drv(m,op.driver))){d.by_hand=false;d.wait_shortest=true}
   else if(op.type==='move'){m.drivers.forEach(function(x){x.stops.forEach(function(y,n){if(y.key===op.key){s=y;d=x;i=n}})});
    var to=drv(m,op.to);if(s&&to&&to!==d){d.stops.splice(i,1);d.moved=true;s.driver=to.name;s.waiting='moved';to.stops.push(s);to.moved=true}}
-  else if(op.type==='cancel'){m.drivers.forEach(function(x){x.stops=x.stops.filter(function(y){if(y.key===op.key){x.moved=true;return false}return true})});m.cancelled.push({office:op.office,driver:op.driver,by:'iPhone',time:isoT(op.at),waiting:true,key:op.key})}
+  else if(op.type==='cancel'){m.drivers.forEach(function(x){x.stops=x.stops.filter(function(y){if(y.key===op.key){x.moved=true;return false}return true})});m.cancelled.push({office:op.office,driver:op.driver,reason:op.reason||'',by:'iPhone',time:isoT(op.at),waiting:true,key:op.key})}
   else if(op.type==='uncancel')m.cancelled=m.cancelled.filter(function(c){return c.office!==op.office});
+  else if(op.type==='combine'){var src=null,tgt=null;/* 3.321: picked up at another office's stop today */
+   m.drivers.forEach(function(x){x.stops=x.stops.filter(function(y){if(y.key===op.key){src=y;x.moved=true;return false}return true})});
+   m.drivers.forEach(function(x){x.stops.forEach(function(y){if(y.key===op.tokey){tgt=y;x.moved=true}})});
+   if(src&&tgt)tgt.orders=(+tgt.orders||0)+(+src.orders||0);
+   m.combined=m.combined.filter(function(c){return c.key!==op.key}).concat([{office:op.office,key:op.key,to:op.to,tokey:op.tokey,by:'iPhone',time:isoT(op.at),waiting:true}])}
+  else if(op.type==='uncombine')m.combined=m.combined.filter(function(c){return c.key!==op.key});
   else if(op.type==='callin'){var st={key:op.key,name:op.office,city:op.city||'',waiting:'call-in',pt:null,eta:'',tags:[],supply:[]};d=op.driver&&drv(m,op.driver);
    if(d){st.driver=d.name;d.stops.push(st)}else m.waiting.push(st);m.extra.push({office:op.office,time:isoT(op.at),kind:'call-in',by:'iPhone',driver:op.driver||'',waiting:true})}
   else if(op.type==='alias'||op.type==='assign'||op.type==='keep'){m.issues.forEach(function(x){if(x.office===op.office)x.waiting=true})}});
@@ -274,12 +281,14 @@ function routeView(){var d=M&&drv(M,CUR);if(!d)return nbar('',1)+'<div class="em
  if(d.chat)h+='<div class="who chatto">Routes go to the WhatsApp chat <b>'+esc(d.chat)+'</b>'+(/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(d.chat_link||'')?' · <a class="sup" target="_blank" href="'+esc(d.chat_link)+'">Open chat</a>':'')+'</div>';
  if(d.space)h+='<div class="who chatto">Routes go to the Google Chat space <b>'+esc(d.space)+'</b>: the office computer posts them</div>';/* 3.284 */
  h+=googleNote();
- h+='<div class="sec">Stops</div><div class="grp">';
+ h+=todayChanges(d);
+ h+='<div class="sec">Stops</div><div class="hint2">Tap a stop to pick it up at another office or cancel it today.</div><div class="grp">';
  d.stops.forEach(function(s,i){var c=s.check,ok=c&&c.status==='Picked up',n=+s.orders||0,sub=[n?'<span class="chip">'+spec(n)+'</span>':'<span class="chip z">no orders</span>'];
   if(s.due)sub.push('<span class="due">by '+esc(s.due)+'</span>');if(s.supply&&s.supply.length)sub.push('<span class="sup">📦 '+esc(s.supply.join('; '))+'</span>');if(s.google)sub.push('<span class="due">from the portal (office computer off)</span>');if(s===next)sub.push('next');
   var num=c?'<span class="num '+(ok?'d':'y')+'">'+(ok?'✓':'–')+'</span>':'<span class="num'+(s===next?' nx':'')+'">'+(i+1)+'</span>';
   var right=c?'<span class="st2 '+(ok?'g':'o')+'">'+(ok?'✓ ':'Nothing · ')+t12(isoT(c.at))+'</span>':'<span class="st2 n"></span>';
-  h+='<div class="srow">'+num+'<div class="so"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+'</b>'+(s.address?'<span class="adr">'+esc(s.address)+'</span>':'')+'<small>'+sub.join(' · ')+'</small></div>'+right+'</div>'});
+  var plus=(M.combined||[]).filter(function(c){return c.tokey===s.key}).map(function(c){return' <span class="tag cmb">+ '+esc(title(c.office))+'</span>'}).join('');
+  h+='<div class="srow tapme" onclick="stopMenu(\''+jsq(s.key)+'\')">'+num+'<div class="so"><b>'+esc(title(s.name))+(s.isNew?' <span class="tag nw">NEW</span>':'')+plus+'</b>'+(s.address?'<span class="adr">'+esc(s.address)+'</span>':'')+'<small>'+sub.join(' · ')+'</small></div>'+right+'</div>'});
  if(!n)h+='<div class="srow"><div class="so small">No stops today.</div></div>';
  h+='</div>'+(n&&needsSend(d)?markSentBtn(d):'')+'<div class="foot2">Green = picked up, orange = nothing to pick up.</div><div style="height:96px"></div>';
  if(n)h+='<div class="foot">'+sendLink(d,ic('wa')+(needsSend(d)?(d.sentAt?' Send the update to ':' Send to ')+(d.chat?esc(d.chat):esc(title(d.name))+' on WhatsApp'):' Send the route again on WhatsApp'),false)+'</div>';
@@ -434,6 +443,41 @@ function sendPic(ev,name){ev.stopPropagation();if(!okSend(name)){ev.preventDefau
  return false}
 /* 3.251 (Steven: "Sent it, but not marked as sent"): iOS may say the share was cancelled after WhatsApp sent it */
 function closeSheet(){$('sheet').style.display='none';$('dim').style.display='none'}
+/* ---------- 3.321 (Steven 12/19: "Give option to go to another office for pick up ... Need the same option for iPhone and
+   another option on iPhone to cancel stop"): today only; the office computer makes the routes again in about half a minute */
+function findStop(key){var r=null;(M?M.drivers:[]).forEach(function(d){d.stops.forEach(function(s){if(s.key===key)r={s:s,d:d}})});return r}
+function sheet(h){$('sheet').innerHTML='<div class="grab"></div>'+h;$('sheet').style.display='block';$('dim').style.display='block'}
+function stopMenu(key){var f=findStop(key);if(!f)return;var s=f.s,n=+s.orders||0;
+ sheet('<h4>'+esc(title(s.name))+'</h4><span class="small">'+esc(s.address||'')+' · '+spec(n)+' · '+esc(title(f.d.name))+'</span>'+
+  '<div class="choice c-comb" onclick="pickAt(\''+jsq(key)+'\')" style="font-weight:600;color:var(--tint)">↪ Pick up at another office’s stop…</div>'+
+  '<div class="choice c-canc" onclick="cancelAsk(\''+jsq(key)+'\')" style="font-weight:600;color:#FF3B30">✕ Cancel this stop today…</div>'+
+  '<div class="choice" onclick="closeSheet()" style="justify-content:center;color:var(--tint);font-weight:600">Cancel</div>')}
+var PICK='';
+function pickAt(key){var f=findStop(key);if(!f)return;PICK='';var rows='';
+ M.drivers.forEach(function(d){d.stops.forEach(function(s){if(s.key===key)return;
+  rows+='<div class="choice pk" data-k="'+esc(s.key)+'" onclick="pickOne(this)" style="flex-direction:column;align-items:flex-start;gap:2px"><b>'+esc(title(s.name))+'</b><small style="color:var(--mut)">'+esc(s.address||'')+' · '+esc(title(d.name))+'</small></div>'})});
+ sheet('<h4>Pick up '+esc(title(f.s.name))+' at</h4><span class="small">Today only. Its orders go on that stop; no separate stop at '+esc(title(f.s.name))+' today.</span>'+
+  '<div class="pkl">'+(rows||'<div class="small">No other stops today.</div>')+'</div>'+
+  '<div class="choice go1" onclick="doCombine(\''+jsq(key)+'\')" style="justify-content:center;background:var(--tint);color:#fff;font-weight:700">Combine for Today</div>'+
+  '<div class="choice" onclick="closeSheet()" style="justify-content:center;color:var(--tint);font-weight:600">Cancel</div>')}
+function pickOne(el){var l=document.querySelectorAll('.pk');for(var i=0;i<l.length;i++)l[i].classList.remove('on');el.classList.add('on');PICK=el.getAttribute('data-k')}
+function doCombine(key){var f=findStop(key),t=findStop(PICK);if(!f)return;if(!t){toast('Pick the office first.');return}closeSheet();
+ act({type:'combine',key:key,office:f.s.name,tokey:t.s.key,to:t.s.name,driver:f.d.name},title(f.s.name)+' will be picked up at '+title(t.s.name)+' today.')}
+var WHY='';
+function cancelAsk(key){var f=findStop(key);if(!f)return;WHY='';var ch=['Office closed','Called to cancel','Nothing ready','Other'].map(function(r){return'<span class="choice why" onclick="pickWhy(this)" style="display:inline-flex;margin:6px 6px 0 0;padding:8px 12px">'+r+'</span>'}).join('');
+ sheet('<h4>Cancel '+esc(title(f.s.name))+' today?</h4><span class="small">It comes off '+esc(title(f.d.name))+'’s route for today only. Its orders show under Needs attention in Lab Suite.</span>'+
+  '<div class="small" style="margin-top:8px">Reason (optional)</div><div>'+ch+'</div>'+
+  '<div class="choice go2" onclick="doCancel(\''+jsq(key)+'\')" style="justify-content:center;background:#FF3B30;color:#fff;font-weight:700;margin-top:12px">Cancel This Stop Today</div>'+
+  '<div class="choice" onclick="closeSheet()" style="justify-content:center;color:var(--tint);font-weight:600">Keep It</div>')}
+function pickWhy(el){var l=document.querySelectorAll('.why'),on=el.classList.contains('on');for(var i=0;i<l.length;i++)l[i].classList.remove('on');if(!on)el.classList.add('on');WHY=on?'':el.textContent}
+function doCancel(key){var f=findStop(key);if(!f)return;closeSheet();
+ act({type:'cancel',key:key,office:f.s.name,driver:f.d.name,reason:WHY},title(f.s.name)+' is cancelled for today.')}
+function undoCombine(key,office){act({type:'uncombine',key:key,office:office},title(office)+' is back on its own stop.')}
+function undoCancel(key,office){act({type:'uncancel',key:key,office:office},title(office)+' is back on the route.')}
+function todayChanges(d){var keys={};d.stops.forEach(function(s){keys[s.key]=1});var h='';
+ (M.combined||[]).forEach(function(c){if(!keys[c.tokey])return;h+='<div>↪ '+esc(title(c.office))+' → '+esc(title(c.to))+(c.waiting?' <i>(saving…)</i>':'')+' · <a class="sup" onclick="undoCombine(\''+jsq(c.key)+'\',\''+jsq(c.office)+'\')">Undo</a></div>'});
+ (M.cancelled||[]).forEach(function(c){if(c.driver&&String(c.driver).toUpperCase()!==String(d.name).toUpperCase())return;h+='<div>✕ '+esc(title(c.office))+' cancelled today'+(c.reason?' · '+esc(c.reason):'')+(c.waiting?' <i>(saving…)</i>':'')+' · <a class="sup" onclick="undoCancel(\''+jsq(c.key||'')+'\',\''+jsq(c.office)+'\')">Undo</a></div>'});
+ return h?'<div class="who tchg">'+h+'</div>':''}
 function askSent(name){var d=drv(M,name);if(!d)return;var who=esc(title(d.name));
  $('sheet').innerHTML='<div class="grab"></div><h4>Did '+who+'’s route go out?</h4><span class="small">The share sheet closed without saying. If you pressed Send in WhatsApp, mark it sent.</span>'+
   '<div class="choice ysent" onclick="closeSheet();markSent(\''+jsq(d.name)+'\')" style="justify-content:center;background:#34C759;color:#fff;font-weight:700">Yes, it was sent</div>'+
@@ -454,7 +498,7 @@ function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(
 /* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
    earlier days: Settings › Previous days (last 14 days; the office computer sends what it keeps in Pickup history). */
 /* 3.259 (Steven): which version is running, and the day before closes at 3 AM */
-var PAGE_VER='3.317';
+var PAGE_VER='3.321';
 function verOk(v){return v&&String(v).indexOf('{{')<0}
 function verLine(){return'<div class="verline">iPhone Dispatch '+(verOk(PAGE_VER)?esc(PAGE_VER):'')+'</div>'}
 function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',sn=(S&&S.snap)||{},l=sn.ver||'',ep=sn.page_ver||'',es=sn.script_ver||'';
