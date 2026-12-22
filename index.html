@@ -1,7 +1,10 @@
 <!DOCTYPE html><html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dispatch"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="robots" content="noindex"><title>NWCL Dispatch</title><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-512.png"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--tint:#0A84FF;--mut:#8A8A8E;--sep:#E5E5EA}
-body{margin:0;background:#F2F2F7;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;color:#000;font-size:16px;padding:env(safe-area-inset-top) 0 118px;-webkit-font-smoothing:antialiased}
+:root{--tint:#0A84FF;--mut:#8A8A8E;--sep:#E5E5EA;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+/* 3.329 (Steven, iPhone Duo): closed, its clock / signal / camera are a column down the right edge (84 pt). iOS 27.1 lays the page out under it and
+   reports it as the right safe area; iOS 27.2 leaves it out of the page (382 wide, nothing to add). The 84px is for a full-width page that is told nothing. */
+@media (min-width:460px) and (max-width:472px) and (max-height:700px){:root{--sr:max(env(safe-area-inset-right,0px),84px)}}
+body{margin:0;background:#F2F2F7;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;color:#000;font-size:16px;padding:env(safe-area-inset-top) var(--sr) 118px var(--sl);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .ic{display:inline-block;width:18px;height:18px;vertical-align:-3px;flex:none}.ic svg{width:100%;height:100%;display:block}
 .app{font-size:13px;color:var(--mut);font-weight:600;padding:12px 20px 0}
@@ -54,7 +57,7 @@ textarea.bub{width:calc(100% - 32px);border:0;font-family:inherit;min-height:260
 .opt{display:flex;justify-content:space-between;padding:12px 0;border-bottom:.5px solid #D8D8DC;font-size:16px;align-items:center;cursor:pointer}.opt:last-child{border:0}
 .verline{position:fixed;left:0;right:0;bottom:84px;text-align:center;color:#8A8A8E;font-size:11px;line-height:16px;padding:1px 0;background:rgba(242,242,247,.92);z-index:2;pointer-events:none}.vrow .t1{display:flex;justify-content:space-between;width:100%}
 .dim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:5;display:none}
-.sheet{position:fixed;left:0;right:0;bottom:0;background:#F2F2F7;border-radius:14px 14px 0 0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -10px 30px rgba(0,0,0,.18);display:none;max-height:86vh;overflow:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#F2F2F7;border-radius:14px 14px 0 0;padding:8px calc(16px + var(--sr)) calc(24px + env(safe-area-inset-bottom)) calc(16px + var(--sl));z-index:6;box-shadow:0 -10px 30px rgba(0,0,0,.18);display:none;max-height:86vh;overflow:auto}
 .grab{width:36px;height:5px;border-radius:3px;background:#C7C7CC;margin:0 auto 12px}.sheet h4{margin:0 0 2px;font-size:20px;font-weight:700}.sheet .small{display:block;margin-bottom:8px}
 .choice{background:#fff;border-radius:12px;padding:13px 14px;margin-top:8px;font-weight:500;font-size:16px;display:flex;gap:8px;align-items:center;cursor:pointer}.choice.on{background:rgba(10,132,255,.12);color:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tint)}.choice small{font-weight:400;color:var(--mut);margin-left:auto}
 .inp{width:100%;border:0;background:#fff;border-radius:12px;padding:13px 14px;font-size:17px;font-family:inherit;margin-top:6px;outline:none}
@@ -65,7 +68,7 @@ textarea.bub{width:calc(100% - 32px);border:0;font-family:inherit;min-height:260
 .empty{color:var(--mut);text-align:center;padding:30px 20px;font-size:15px}
 .toast{position:fixed;left:16px;right:16px;bottom:100px;background:rgba(28,28,30,.94);color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;z-index:9;display:none}
 .live{display:inline-flex;align-items:center;gap:6px;color:#248A3D;font-weight:600}.live i{width:8px;height:8px;border-radius:4px;background:#30D158;box-shadow:0 0 0 3px rgba(48,209,88,.25)}.live.off{color:#C93400}.live.idle{color:#8A8A8E}.live.idle i{background:#C7C7CC;box-shadow:none}.live.off i{background:#FF9F0A;box-shadow:0 0 0 3px rgba(255,159,10,.25)}
-.nb .bk{display:flex;align-items:center;gap:2px}.nb .bk .ic{width:22px;height:22px}.nb .nr{text-align:right}.rf{color:var(--tint);cursor:pointer;display:inline-block;padding:4px}.rf .ic{width:24px;height:24px}.rf.dis{opacity:.4}
+.nb .bk{display:flex;align-items:center;gap:2px}.nb .bk .ic{width:22px;height:22px}.nb .nr{text-align:right}.rf{color:var(--tint);cursor:pointer;display:inline-block;padding:10px;margin:-6px -10px -6px 0;touch-action:manipulation}.rf .ic{width:24px;height:24px}.rf.dis{opacity:.4}
 .av{width:40px;height:40px;border-radius:20px;color:#fff;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none;align-self:flex-start;margin-top:2px}
 .drow .t1{display:flex;justify-content:space-between}.cnt{color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
 .pb{height:5px;border-radius:3px;background:#E5E5EA;margin:7px 0 5px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
@@ -90,8 +93,8 @@ textarea.bub{width:calc(100% - 32px);border:0;font-family:inherit;min-height:260
 .who{font-size:13px;color:var(--mut);margin:-4px 20px 10px}
 .choice small{font-size:13px}.login .inp+.inp{margin-top:10px}
 .late{background:#FFF4E5;color:#9A3412;border-radius:12px;margin:0 16px 10px;padding:10px 14px;font-size:14px}
-.pnav{display:flex;align-items:center;justify-content:space-between;margin:6px 16px 0;font-size:17px}
-.pnav span{color:var(--tint);font-size:30px;padding:0 14px;cursor:pointer;line-height:1}.pnav span.dis{color:#C7C7CC;cursor:default}
+.pnav{display:flex;align-items:center;justify-content:space-between;margin:6px 16px 10px;font-size:17px}
+.pnav button{font:600 16px/1 inherit;font-family:inherit;color:var(--tint);background:#fff;border:0;border-radius:12px;height:44px;min-width:104px;padding:0 12px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}.pnav button:disabled{background:transparent;color:#8A8A8E;font-weight:400;font-size:14px;cursor:default}.pnol{color:var(--mut)}
 .pok{color:#248A3D;font-size:15px}.pmiss{color:#FF3B30;font-size:15px}.num.r{background:#FF3B30}
 </style></head><body data-t="__TOKEN__" data-v="__VALID__" data-i="__INVITE__">
 <div id="mapbox"><div id="mapmsg">Loading the map…</div><div id="map"></div></div><div id="app"></div><div class="dim" id="dim" onclick="closeSheet()"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div>
@@ -112,7 +115,8 @@ var PALETTE=['#1F6FE0','#E8590C','#1E8E4E','#9B7FD4','#D32F2F','#00838F','#C2185
 var WD={EN:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],RU:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],ES:['domingo','lunes','martes','miércoles','jueves','viernes','sábado']};
 var MO={EN:['January','February','March','April','May','June','July','August','September','October','November','December'],RU:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],ES:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']};
 function $(i){return document.getElementById(i)}
-var IC={truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.8" fill="currentColor"/><circle cx="17" cy="17" r="1.8" fill="currentColor"/>',
+var IC={days:'<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v3.6h3.6M12 7.8V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="17" r="1.8" fill="currentColor"/><circle cx="17" cy="17" r="1.8" fill="currentColor"/>',
  list:'<path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/>',
  gear:'<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
@@ -171,7 +175,7 @@ var FLUSHING=false;function flush(){var a=waits();if(!a.length||!SID||FLUSHING)r
 /* 3.317 (Steven 12/17 "Unable to enter information. Doesn't save" on Add person): the page reloads itself every 15 s
    and redrew Add person / a person's page, wiping what was typed and closing the keyboard. A refresh in the background no
    longer redraws a page with a form on it, and any redraw keeps what was typed, the role picked, the On/Off and the cursor. */
-function calm(){return SH.open||VIEW==='addperson'||VIEW==='person'}
+function calm(){return SH.open||/^(addperson|person|prev|prevdrv)$/.test(VIEW)}
 var DRAWN='';
 function formKeep(){if(!/^(addperson|person)$/.test(VIEW)||DRAWN!==VIEW+'|'+CUR)return null;var k={v:{},role:ROLEPICK},a=document.activeElement;
  ['pname','pphone'].forEach(function(i){var e=$(i);if(e)k.v[i]=e.value});var o=$('pon');if(o)k.on=o.classList.contains('on');var r=$('perr');if(r)k.err=r.textContent;
@@ -217,7 +221,7 @@ function build(){if(!S||!S.snap){M=null;return}var m=clone(S.snap);m.cancelled=m
  m.pending=(S.ops||[]).length;M=m}
 
 /* ---------- screens (3.211, Steven picked D: a dashboard first, with Map and Activity tabs; still watch and send only) */
-function go(v,name){if(v==='prev'&&VIEW==='settings')PREV=null;if(v==='settings'&&VIEW!=='person'&&VIEW!=='addperson')PEOPLE=null;if(v!=='person')INVMSG=v==='settings'?null:INVMSG;VIEW=v;if(name!==undefined)CUR=name;render();window.scrollTo(0,0)}
+function go(v,name){if(v==='prev'&&VIEW!=='prevdrv'){PREV=null;PDAY=0}/* 3.330: the tab opens on the newest day; back from a driver keeps the day */if(v==='settings'&&VIEW!=='person'&&VIEW!=='addperson')PEOPLE=null;if(v!=='person')INVMSG=v==='settings'?null:INVMSG;VIEW=v;if(name!==undefined)CUR=name;render();window.scrollTo(0,0)}
 function render(){var h='',keep=formKeep();DRAWN='';
  if(!VALID){$('app').innerHTML='<div class="login"><h1>NWCL Dispatch</h1><p class="small">This link is not active. In Lab Suite: Admin Console › Program settings › Pickup Dispatch › iPhone Dispatch › Open › Copy iPhone Link.</p></div>';showMap(false);return}
  if(INVITE){$('app').innerHTML=inviteView();showMap(false);return}
@@ -245,7 +249,7 @@ function nextStop(d){for(var i=0;i<d.stops.length;i++)if(!d.stops[i].check)retur
 function mins(hm){return hm?(+hm.substr(0,2))*60+(+hm.substr(3,2)):null}
 function nowMin(){return mins(isoT(S.now))}
 function supplyLeft(){var n=0;M.drivers.forEach(function(d){d.stops.forEach(function(s){if(s.supply&&s.supply.length&&!s.check)n++})});return n}
-function tabs(on){return verLine()+'<div class="tabs">'+[['today','truck','Today'],['map','map','Map'],['specimens','box','Specimens']].concat(isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
+function tabs(on){return verLine()+'<div class="tabs">'+[['today','truck','Today']].concat(isAdmin()?[['prev','days','Previous days']]:[],[['map','map','Map'],['specimens','box','Specimens']],isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
 function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
 function refreshBtn(){return'<span class="rf'+(M&&M.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>'}
 function notes(m){var h=labNote()+googleNote()+lateNote(m)+closedNote(m)+autoNote(m)+heldNote(m);
@@ -496,9 +500,9 @@ function picCaption(d){var lang=d.lang||'EN',again=!!d.sentAt,n=picStops(d).leng
 function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(function(s){return s.lid}).map(function(s,i){return{id:s.lid,n:i+1,office:s.name,address:s.address||'',due:s.due||'',p:s.pt||undefined}});
  setTimeout(function(){act({type:'sent',driver:d.name,keys:d.stops.map(function(s){return s.key}),token:d.token,stops:stops,lang:d.lang||'EN'},'Sent to '+title(d.name)+' — they tap the link to check off stops.')},300)}
 /* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
-   earlier days: Settings › Previous days (last 14 days; the office computer sends what it keeps in Pickup history). */
+   earlier days: the Previous days tab, Admins only (last 14 days; the office computer sends what it keeps in Pickup history). */
 /* 3.259 (Steven): which version is running, and the day before closes at 3 AM */
-var PAGE_VER='3.321';
+var PAGE_VER='3.331';
 function verOk(v){return v&&String(v).indexOf('{{')<0}
 function verLine(){return'<div class="verline">iPhone Dispatch '+(verOk(PAGE_VER)?esc(PAGE_VER):'')+'</div>'}
 function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',sn=(S&&S.snap)||{},l=sn.ver||'',ep=sn.page_ver||'',es=sn.script_ver||'';
@@ -515,36 +519,43 @@ function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',
  return h+(w?'<div class="warn">'+w+'</div>':'<div class="foot2">The iPhone page and the Google script show the Lab Suite version they last changed in. Lab Suite updates that don\'t change them need no upload.</div>')}
 function closedNote(m){var C=S&&S.closed;if(!C||!(C.left||[]).length||S.snap&&S.snap.day===C.day)return'';
  var n=C.left.reduce(function(a,x){return a+x.n},0),who=C.left.map(function(x){return esc(title(x.name))+' '+x.n}).join(', ');
- return'<div class="warn"><b>'+WD.EN[new Date(C.day+'T12:00:00').getDay()]+' is closed (3 AM).</b> '+n+' stop'+(n===1?' was':'s were')+' never checked off ('+who+').'+(isAdmin()?' See Settings › Previous days.':'')+'</div>'}
+ return'<div class="warn"><b>'+WD.EN[new Date(C.day+'T12:00:00').getDay()]+' is closed (3 AM).</b> '+n+' stop'+(n===1?' was':'s were')+' never checked off ('+who+').'+(isAdmin()?' See the Previous days tab.':'')+'</div>'}
 function lateNote(m){var L=S&&S.late;if(!L||m.day!==L.day)return'';var o=(L.out||[]).map(title),who=o.length>3?o.length+' people are':o.length>1?o.slice(0,-1).join(', ')+' and '+o[o.length-1]+' are':o.length?o[0]+' is':'Someone is';
  return'<div class="late">'+esc(who)+' still out. '+WD.EN[new Date(m.day+'T12:00:00').getDay()]+' stays open until every stop is checked off (3 AM at the latest).</div>'}
 var PREV=null,PDAY=0,PDRV=0,PCOL=['#9B7FD4','#2BA36B','#0A84FF','#FF9F0A','#FF375F','#5E5CE6','#30B0C7','#A2845E'];
 function pcol(n){var h=0;String(n).split('').forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0});return PCOL[h%PCOL.length]}
-function prevLoad(){api('phonePrev',[TOKEN,SID],function(x){if(x&&x.login){signOut();return}PREV=x&&x.ok?x.days||[]:[];if(PDAY>=PREV.length)PDAY=0;render()},function(){PREV=PREV||[];toast('No signal — try again in a moment.');render()})}
+/* 3.329 (Steven 12/22): the earlier / later day are named buttons, a failed load says so (it looked like "no earlier days"),
+   and every driver who had a route that day is listed, also one whose route never had a check-off link (d.nl). */
+var PERR='';
+function prevLoad(){PERR='';api('phonePrev',[TOKEN,SID],function(x){if(x&&x.ok)PREV=x.days||[];else{PREV=[];PERR=(x&&x.error)||'The earlier days could not be read.'}if(PDAY>=PREV.length)PDAY=0;render()},function(){PREV=[];PERR='No signal.';render()})}
+function prevAgain(){PREV=null;render()}
+function pbtn(k){var x=PREV[PDAY+k],s=x?WD.EN[new Date(x.day+'T12:00:00').getDay()].substr(0,3)+' '+(+x.day.substr(8,2)):'';return'<button type="button" onclick="pday('+k+')"'+(x?'':' disabled')+'>'+(k>0?(x?'‹ '+s:'Oldest day'):(x?s+' ›':'Newest day'))+'</button>'}
 function pnb(t,back,label){return'<div class="nb"><span class="bk" onclick="go(\''+back+'\')">'+ic('back')+esc(label)+'</span><span class="nt">'+esc(t)+'</span><span class="nr"></span></div>'}
 function pstat(st){var done=0,miss=[],last='';st.forEach(function(s){if(s[1]){done++;if(String(s[2]||'')>last)last=String(s[2])}else miss.push(s[0])});return{done:done,miss:miss,last:last}}
 function pdate(day){var d=new Date(day+'T12:00:00');return MO.EN[d.getMonth()].substr(0,3)+' '+d.getDate()+', '+d.getFullYear()}
+function pnol(d){return d.nl==='s'?'Route sent, no check-offs saved':'No Sent mark or check-offs saved'}
 function pday(k){var n=PDAY+k;if(!PREV||n<0||n>=PREV.length)return;PDAY=n;render()}
-function prevView(){var h=pnb('Previous days','settings','Settings');
- if(!PREV){prevLoad();return h+'<div class="empty">Loading…</div>'+tabs('settings')}
- if(!PREV.length)return h+'<div class="empty">No earlier days yet. A day shows here once its routes were sent to the drivers.</div>'+tabs('settings');
+function prevView(){var h='<div class="nb"><span class="bk"></span><span class="nt">Previous days</span><span class="nr"></span></div>';
+ if(!PREV){prevLoad();return h+'<div class="empty">Loading…</div>'+tabs('prev')}
+ if(PERR)return h+'<div class="empty">'+esc(PERR)+'<br><br><button class="go" onclick="prevAgain()">Try again</button></div>'+tabs('prev');
+ if(!PREV.length)return h+'<div class="empty">No earlier days yet. A day shows here once its routes were sent to the drivers.</div>'+tabs('prev');
  var x=PREV[PDAY],tot=0,done=0,miss=0,last='';
- x.drivers.forEach(function(d){var p=pstat(d.stops);tot+=d.stops.length;done+=p.done;miss+=p.miss.length;if(p.last>last)last=p.last});
- h+='<div class="pnav"><span class="'+(PDAY<PREV.length-1?'':'dis')+'" onclick="pday(1)">‹</span><b>'+esc(pdate(x.day))+'</b><span class="'+(PDAY>0?'':'dis')+'" onclick="pday(-1)">›</span></div>';
+ x.drivers.forEach(function(d){if(d.nl)return;var p=pstat(d.stops);tot+=d.stops.length;done+=p.done;miss+=p.miss.length;if(p.last>last)last=p.last});
+ h+='<div class="pnav">'+pbtn(1)+'<b>'+esc(pdate(x.day))+'</b>'+pbtn(-1)+'</div>';
  h+='<div class="hd"><h1>'+WD.EN[new Date(x.day+'T12:00:00').getDay()]+'</h1><div class="sub">'+(!miss&&last?'Finished '+t12(isoT(last))+' · ':'')+x.drivers.length+' driver'+(x.drivers.length===1?'':'s')+'</div></div>';
  h+='<div class="kp"><div class="g"><b>'+done+'/'+tot+'</b><span>checked off</span></div><div class="'+(miss?'r':'z')+'"><b>'+miss+'</b><span>not checked off</span></div></div>';
  h+='<div class="sec">Drivers</div><div class="grp">';
  x.drivers.forEach(function(d,i){var p=pstat(d.stops),n=d.stops.length;
-  h+='<div class="drow" onclick="PDRV='+i+';go(\'prevdrv\')"><span class="av" style="background:'+pcol(d.name)+'">'+esc(title(d.name).charAt(0))+'</span><div class="mid"><div class="t1"><span>'+esc(title(d.name))+'</span><span class="'+(p.miss.length?'pmiss':'pok')+'">'+p.done+' of '+n+'</span></div><div class="t2">'+
-   (p.miss.length?esc(title(p.miss[0]))+' not checked off'+(p.miss.length>1?' (+'+(p.miss.length-1)+' more)':''):p.last?'Last stop '+t12(isoT(p.last)):'')+'</div></div>'+ic('chev','chev')+'</div>'});
- return h+'</div><div class="foot2">Last 14 days. Tap a driver to see each stop with its time.</div><div style="height:96px"></div>'+tabs('settings')}
+  h+='<div class="drow" onclick="PDRV='+i+';go(\'prevdrv\')"><span class="av" style="background:'+pcol(d.name)+'">'+esc(title(d.name).charAt(0))+'</span><div class="mid"><div class="t1"><span>'+esc(title(d.name))+'</span><span class="'+(d.nl?'pnol':p.miss.length?'pmiss':'pok')+'">'+(d.nl?n+' stop'+(n===1?'':'s'):p.done+' of '+n)+'</span></div><div class="t2">'+
+   (d.nl?pnol(d):p.miss.length?esc(title(p.miss[0]))+' not checked off'+(p.miss.length>1?' (+'+(p.miss.length-1)+' more)':''):p.last?'Last stop '+t12(isoT(p.last)):'')+'</div></div>'+ic('chev','chev')+'</div>'});
+ return h+'</div><div class="foot2">Last 14 days. Tap a driver to see each stop with its time.</div><div style="height:96px"></div>'+tabs('prev')}
 function prevDrvView(){var x=PREV&&PREV[PDAY],d=x&&x.drivers[PDRV];if(!d){VIEW='prev';return prevView()}
  var p=pstat(d.stops),h=pnb(title(d.name),'prev',WD.EN[new Date(x.day+'T12:00:00').getDay()]);
- h+='<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+esc(shortDay(x.day))+' · '+p.done+' of '+d.stops.length+' checked off</div></div><div class="grp">';
+ h+='<div class="hd"><h1>'+esc(title(d.name))+'</h1><div class="sub">'+esc(shortDay(x.day))+' · '+(d.nl?d.stops.length+' stops · '+pnol(d):p.done+' of '+d.stops.length+' checked off')+'</div></div><div class="grp">';
  d.stops.forEach(function(s,i){var ok=s[1]==='P',no=s[1]==='N';
-  h+='<div class="srow"><span class="num '+(ok?'d':no?'y':'r')+'">'+(ok?'✓':no?'–':i+1)+'</span><div class="so"><b>'+esc(title(s[0]))+'</b><small>'+(ok?'Picked up':no?'Nothing to pick up':'Not checked off')+'</small></div>'+
+  h+='<div class="srow"><span class="num '+(ok?'d':no?'y':d.nl?'':'r')+'">'+(ok?'✓':no?'–':i+1)+'</span><div class="so"><b>'+esc(title(s[0]))+'</b><small>'+(ok?'Picked up':no?'Nothing to pick up':d.nl?'No check-off':'Not checked off')+'</small></div>'+
    (s[1]?'<span class="st2 '+(ok?'g':'o')+'">'+t12(isoT(s[2]))+'</span>':'')+'</div>'});
- return h+'</div><div style="height:96px"></div>'+tabs('settings')}
+ return h+'</div><div style="height:96px"></div>'+tabs('prev')}
 /* 3.239: weekend & holiday auto-send (Lab Suite's Dispatch bot switch) */
 function autoNote(m){var a=m&&m.auto;if(!a||!a.on||!a.today||m.day!==S.today)return'';
  if(a.via!=='iphone')return'<div class="info"><b>Auto-send is on.</b> The office computer sends the routes by Google Chat.</div>';
@@ -577,7 +588,6 @@ function ago(iso){if(!iso)return'';var m=Math.round((new Date(S.now)-new Date(is
 function personSub(p){var a=[ROLE(p.role)];if(!p.on)a.push('<span class="red">Off</span>');else if(!p.pin&&p.invited)a.push('<span class="due">invited, not opened yet</span>');else if(!p.pin)a.push('<span class="due">no invite sent</span>');else if(p.seen)a.push(ago(p.seen)==='on now'?'<span class="grn">on now</span>':'last on '+ago(p.seen));return a.join(' · ')}
 function settingsView(){var h=nbar('')+'<div class="hd"><h1>Settings</h1><div class="sub">Signed in as '+esc(title(S.me.name))+' · Admin</div></div>';
  if(!PEOPLE){peopleLoad();return h+'<div class="empty">Loading…</div>'+tabs('settings')}
- h+='<div class="sec">Pickup results</div><div class="grp"><div class="drow" onclick="go(\'prev\')"><span class="av" style="background:#34C759">'+ic('truck')+'</span><div class="mid"><div class="t1"><span>Previous days</span></div><div class="t2">How each driver did, last 14 days</div></div>'+ic('chev','chev')+'</div></div>';
  h+=verRows();
  h+='<div class="sec">People who can use Dispatch</div><div class="grp">';
  PEOPLE.forEach(function(p){h+='<div class="drow" onclick="go(\'person\',\''+p.id+'\')"><span class="av" style="background:'+(p.on?(p.role==='admin'?'#5856D6':'#0A84FF'):'#AEAEB2')+'">'+esc(title(p.name).charAt(0))+'</span><div class="mid"><div class="t1"><span>'+esc(title(p.name))+(p.id===ME?' <span class="small">(you)</span>':'')+'</span></div><div class="t2">'+personSub(p)+'</div></div>'+ic('chev','chev')+'</div>'});
