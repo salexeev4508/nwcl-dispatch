@@ -28,6 +28,8 @@ a{color:inherit;text-decoration:none}
 .att.sp:before{content:"📦";background:rgba(10,132,255,.12);font-size:15px}.t1 .tag{vertical-align:2px;margin-left:4px}.att b{font-weight:600}.att .btn{padding:6px 12px;font-size:14px}
 .err{background:#FFEBEA;color:#D70015;border-radius:12px;margin:0 16px 10px;padding:10px 14px;font-size:14px}
 .info{background:rgba(10,132,255,.1);color:#0055B3;border-radius:12px;margin:0 16px 10px;padding:10px 14px;font-size:14px}
+.pr{display:flex;gap:12px;align-items:center;margin:0 16px 10px;padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.35}.pr>div{flex:1;min-width:0;overflow-wrap:anywhere}.pr b{display:block;font-size:16px}.pr>i{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-style:normal;font-size:16px}
+.pr.w{background:#E1EEFC;color:#0055B3}.pr.w>i{border:3px solid #A9CDF5;border-top-color:#0A84FF;animation:prs 1s linear infinite}@keyframes prs{to{transform:rotate(360deg)}}.pr.g{background:#DFF5E4;color:#1D6B33}.pr.g>i{background:#30A14E}.pr.x{background:#FFEBEA;color:#B3000F}.pr.x>i{background:#E5342B}.pr.a{background:#FFF1DC;color:#8A4B00}.pr.a>i{background:#F08C00}.pr button{border:0;font-family:inherit;background:#fff;color:var(--tint);font-weight:600;font-size:15px;padding:9px 13px;border-radius:18px;white-space:nowrap;cursor:pointer}
 .sw{width:6px;align-self:stretch;border-radius:3px;flex:none}
 .tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap}.tag.s{background:rgba(48,209,88,.14);color:#248A3D}.tag.n{background:rgba(255,159,10,.16);color:#C93400}.tag.b{background:rgba(10,132,255,.1);color:var(--tint)}.tag.x{background:#E9E9EE;color:#3A3A3C}.tag.r{background:#FFEBEA;color:#D70015}
 .tag.nw{background:var(--tint);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:5px;vertical-align:2px}
@@ -156,7 +158,7 @@ function load(quiet){if(!SID){VIEW='login';render();return}
 function act(op,msg){if(!S)return;op.day=(S.snap&&S.snap.day)||S.today;op.id=Date.now()+'-'+Math.floor(Math.random()*1e6);op.at=isoNow();
  S.ops=(S.ops||[]).concat([op]);if(op.type==='sent'){S.sent=S.sent||{};S.sent[op.driver]={at:S.now,ids:op.keys,by:(S.me&&S.me.name)||''}}build();render();if(msg)toast(msg);
  api('phoneAct',[TOKEN,SID,op],function(x){if(x&&x.ok){S.ops=x.ops;build();if(!calm())render();if(x.google)load(true)}else toast((x&&x.error)||'Not saved.')},
-  function(){if(op.type==='sent'){waitAdd(op);toast('No signal — Sent is kept on this iPhone and saved when the signal is back.');return}toast('No signal — the change was not saved. Try again.');S.ops=S.ops.filter(function(o){return o.id!==op.id});build();render()})}
+  function(){if(op.type==='sent'){waitAdd(op);toast('No signal — Sent is kept on this iPhone and saved when the signal is back.');return}toast('No signal — the change was not saved. Try again.');S.ops=S.ops.filter(function(o){return o.id!==op.id});if(op.type==='pull')ASK='';build();render()})}
 /* 3.215: a Send tapped with no signal is kept on the iPhone (with its time) and saved once the signal is back */
 /* 3.316 (Steven, traveling): every time on this page is the lab's time (Google sends it), never this iPhone's own zone */
 var LABOFF=0;
@@ -234,7 +236,26 @@ function loginView(){var nm='';try{nm=localStorage.getItem('nwcl-ph-name-'+TOKEN
  (PID||!ASKNAME?'':'<input class="inp" id="lname" placeholder="Your name" autocomplete="name" autocapitalize="words">')+'<input class="inp" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" onkeyup="if(event.key===\'Enter\')login()">'+
  '<button class="go" onclick="login()">Sign in</button><div class="small" id="lerr" style="color:#D70015;margin-top:12px"></div></div>'}
 function login(){var pin=$('pin').value,nm=$('lname')?$('lname').value.trim():'';api('phoneLogin',[TOKEN,pin,DEV,PID,nm],function(x){if(x&&(x.who||x.gone)&&!ASKNAME){ASKNAME=true;render();$('lerr').textContent=x.error;return}if(x&&x.gone){PID='';try{localStorage.removeItem('nwcl-ph-pid-'+TOKEN)}catch(e){}}if(x&&x.ok){SID=x.sid;if(x.pid){PID=x.pid;keepPid();try{localStorage.setItem('nwcl-ph-people-'+TOKEN,'1')}catch(e){}}try{localStorage.setItem('nwcl-ph-'+TOKEN,SID);if(x.pid){localStorage.setItem('nwcl-ph-pid-'+TOKEN,x.pid);localStorage.setItem('nwcl-ph-name-'+TOKEN,x.name)}}catch(e){}VIEW='today';S=null;render();load()}else $('lerr').textContent=(x&&x.error)||'Wrong PIN.'})}
-function pull(){if(S&&S.gread&&S.gread.active){act({type:'pull'},'Google is reading the portal now…');return}if(M&&M.pull){toast(officeOn()?'Already asked — the office computer does it in about half a minute.':'Already asked — the office computer is not answering yet.');return}act({type:'pull'},officeOn()?'Asked the office computer to read the portal orders now.':'Asked — the office computer is not answering now. It reads the portal when it is back.')}
+function pull(){if(S&&S.gread&&S.gread.active){act({type:'pull'},'Google is reading the portal now…');return}if(asked()){toast('Already asked at '+t12(isoT(asked()))+(officeOn()?'.':'. The office computer is not answering yet.'));return}act({type:'pull'},'');window.scrollTo(0,0)}
+/* 3.342 (Steven: "After reading the portal unclear if it's read it or not"): one card on Today that always says how the portal
+   read went: reading / read, with the new orders / read, nothing new / NOT read, why, and Try again. */
+var ASK='';/* when this iPhone last asked: if the wait ends without a read since then, the card says so */
+function asked(){var o=((S&&S.ops)||[]).filter(function(x){return x.type==='pull'})[0];return o?String(o.at||S.now):''}
+function prCard(c,i,b,s,again){return'<div class="pr '+c+'" role="status"><i>'+i+'</i><div><b>'+b+'</b>'+s+'</div>'+(again?'<button onclick="pull()">Try again</button>':'')+'</div>'}
+function readCard(){if(!S||(S.gread&&S.gread.active))return'';
+ var a=asked(),sn=S.snap,here=sn&&sn.day===S.today,r=here?sn.read:null,from=here&&sn.pulled?' Routes are from the '+t12(sn.pulled)+' read.':'',dot=function(x){x=esc(String(x||'').trim());return x&&!/[.!?]$/.test(x)?x+'.':x};
+ if(a){ASK=a;var t=t12(isoT(a)),late=offHours(),wait=(new Date(S.now)-new Date(a))/60000;
+  if(!officeOn())return late?prCard('a','!','Not read yet','Asked at '+t+'. Your ↻ waits for the office computer’s next check ('+t12(sn.hours.from)+').'+from):prCard('x','!','Portal is NOT being read','The office computer is not answering. Your ↻ waits until the computer is back on.'+from);
+  if(wait>(late?8:3))return prCard('a','!','Not read yet','Asked at '+t+'. The office computer is on but still busy. It reads the portal as soon as it can.'+from);
+  return prCard('w','','Reading the portal…','Asked at '+t+'. '+(late?'After '+t12(sn.hours.to)+' this can take up to 5 minutes.':'It usually takes about a minute.'))}
+ if(ASK&&here&&sn.hasOwnProperty('read')&&ASK.substr(0,10)===String(S.now).substr(0,10)&&sn.day===ASK.substr(0,10)&&(!r||mins(r.at)<mins(isoT(ASK))-3))return prCard('x','!','Portal was NOT read','The office computer did not say what happened.'+from,1);
+ if(!here)return'';
+ if(!r){var l=sn.last;if(sn.hasOwnProperty('read'))return'';/* Lab Suite older than 3.342 */
+  return l&&l.result==='error'?prCard('x','!','Portal was NOT read',t12(l.time)+': '+dot(l.detail)+from,1):sn.pulled?prCard('g','✓','Portal read at '+t12(sn.pulled),''):''}
+ if(!r.ok)return prCard('x','!','Portal was NOT read',t12(r.at)+': '+dot(r.detail||'the check could not run')+from,1);
+ if(!r.routes)return prCard('a','!','Portal read at '+t12(r.at),'But the routes could not be made again: '+dot(r.detail),1);
+ var nm=(r.new||[]).slice(0,3).map(function(x){return esc(title(x))}).join(', ')+(r.offices>3?' and '+(r.offices-3)+' more':'');
+ return prCard('g','✓','Portal read at '+t12(r.at),r.n?r.n+' new order'+(r.n===1?'':'s')+(nm?': '+nm:''):r.first?'First read of the day.':r.known?'No new orders.'+(r.same?' Routes are the same.':''):'')}
 function cityOf(a){var p=String(a||'').split(',').map(function(x){return x.trim()}).filter(Boolean);if(p.length>1&&/^[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/i.test(p[p.length-1]))p.pop();var c=p.length>1?p[p.length-1]:p[0]||'';return title(c.replace(/\s+[A-Z]{2}(\s+\d{5})?$/,''))}
 function jsq(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
 function officeOn(){return!!(S&&S.seen&&S.seen.at&&(new Date(S.now)-new Date(S.seen.at))/60000<10)}
@@ -251,14 +272,14 @@ function nowMin(){return mins(isoT(S.now))}
 function supplyLeft(){var n=0;M.drivers.forEach(function(d){d.stops.forEach(function(s){if(s.supply&&s.supply.length&&!s.check)n++})});return n}
 function tabs(on){return verLine()+'<div class="tabs">'+[['today','truck','Today']].concat(isAdmin()?[['prev','days','Previous days']]:[],[['map','map','Map'],['specimens','box','Specimens']],isAdmin()?[['settings','gear','Settings']]:[]).map(function(t){return'<div class="'+(t[0]===on?'on':'')+'" onclick="go(\''+t[0]+'\')">'+ic(t[1])+t[2]+'</div>'}).join('')+'</div>'}
 function nbar(right,back){return'<div class="nb">'+(back?'<span class="bk" onclick="go(\'today\')">'+ic('back')+'Today</span>':'<span class="bk"></span>')+'<span class="nr">'+(right||'')+'</span></div>'}
-function refreshBtn(){return'<span class="rf'+(M&&M.pull?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>'}
-function notes(m){var h=labNote()+googleNote()+lateNote(m)+closedNote(m)+autoNote(m)+heldNote(m);
- if(m.last&&m.last.result==='error')h+='<div class="err">Last portal check '+t12(m.last.time)+' could not run: '+esc(m.last.detail)+'</div>';
+function refreshBtn(){return'<span class="rf'+(asked()?' dis':'')+'" onclick="pull()">'+ic('refresh')+'</span>'}
+function notes(m){var h=labNote()+googleNote()+readCard()+lateNote(m)+closedNote(m)+autoNote(m)+heldNote(m);
+ if(m.read&&m.last&&m.last.result==='error'&&m.last.slot==='iPhone'&&m.last.time>m.read.at)h+='<div class="err">'+t12(m.last.time)+': the routes could not be made again: '+esc(m.last.detail)+'</div>';
  if(m.day!==S.today)h+='<div class="info">These routes are for '+shortDay(m.day)+'. Today’s come after the first check (or tap ↻).</div>';
- if(m.pull&&!(S.gread&&S.gread.active))h+=officeOn()?'<div class="info">Reading the portal now… the office computer does it in about half a minute.</div>':offHours()?'<div class="info">Your ↻ waits for the office computer’s next check ('+t12(S.snap.hours.from)+').</div>':'<div class="err">The office computer is not answering, so the portal is not being read. Your ↻ waits until the computer is back on.</div>';return h}
+ return h}
 function todayView(){var m=M,h=nbar(refreshBtn())+'<div class="hd"><h1>'+(!m||m.day===S.today&&!S.late?'Today':esc(WD.EN[new Date(m.day+'T12:00:00').getDay()]))+'</h1>';
  var who=S.me&&S.me.name?'<div class="who">Signed in: '+esc(title(S.me.name))+((S.others||[]).length?' · also on: '+esc(S.others.map(title).join(', ')):'')+'</div>':'';
- if(!m)return h+'<div class="sub">'+live()+'</div></div>'+who+googleNote()+'<div class="empty">The office computer has not sent the routes yet. Tap ↻ to ask it now, or wait for its next check.</div>'+bottom()+tabs('today');
+ if(!m)return h+'<div class="sub">'+live()+'</div></div>'+who+readCard()+googleNote()+'<div class="empty">The office computer has not sent the routes yet. Tap ↻ to ask it now, or wait for its next check.</div>'+bottom()+tabs('today');
  var ns=0,nd=0,send=[];m.drivers.forEach(function(d){ns+=d.stops.length;nd+=d.done;if(needsSend(d))send.push(d)});var sout=specCount().out;var sup=supplyLeft();
  h+='<div class="sub">'+live()+' · '+esc(shortDay(m.day))+(S.late&&m.day===S.late.day?' · still open':'')+'</div></div>'+who+notes(m);
  h+='<div class="kp"><div class="g"><b>'+nd+'/'+ns+'</b><span>stops done</span></div>'+
@@ -502,7 +523,7 @@ function markSent(name){var d=drv(M,name);if(!d)return;var stops=d.stops.filter(
 /* ---------- 3.236: the day does not end at midnight while drivers are still out (Steven), and admins look back at
    earlier days: the Previous days tab, Admins only (last 14 days; the office computer sends what it keeps in Pickup history). */
 /* 3.259 (Steven): which version is running, and the day before closes at 3 AM */
-var PAGE_VER='3.331';
+var PAGE_VER='3.342';
 function verOk(v){return v&&String(v).indexOf('{{')<0}
 function verLine(){return'<div class="verline">iPhone Dispatch '+(verOk(PAGE_VER)?esc(PAGE_VER):'')+'</div>'}
 function verRows(){var p=verOk(PAGE_VER)?PAGE_VER:'',g=verOk(S&&S.ver)?S.ver:'',sn=(S&&S.snap)||{},l=sn.ver||'',ep=sn.page_ver||'',es=sn.script_ver||'';
